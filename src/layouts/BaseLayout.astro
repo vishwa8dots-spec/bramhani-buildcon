@@ -33,6 +33,7 @@ interface Props {
 const { footerCta = true, loader = false, topbar = true, section, ...seo } = Astro.props;
 import Cursor from '../components/motion/Cursor.astro';
 import ShareFab from '../components/layout/ShareFab.astro';
+import CookieConsent from '../components/layout/CookieConsent.astro';
 ---
 <!doctype html>
 <html lang="en-IN" id="top">
@@ -84,6 +85,7 @@ import ShareFab from '../components/layout/ShareFab.astro';
     </main>
     <Footer cta={footerCta} />
     <ShareFab />
+    <CookieConsent />
     <Cursor />
     <script>
       import '../components/motion/motion.ts';

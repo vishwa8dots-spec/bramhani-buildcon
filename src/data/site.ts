@@ -15,8 +15,8 @@ export const site = {
     'Brahmani Buildcon is an Ahmedabad construction company working since 1997 on residential, commercial, hostel / PG and government projects across Gujarat.',
 
   phones: [
-    { display: '+91 99250 38312', href: 'tel:+919925038312', e164: '+919925038312' },
     { display: '+91 99099 99691', href: 'tel:+919909999691', e164: '+919909999691' },
+    { display: '+91 99988 69199', href: 'tel:+919998869199', e164: '+919998869199' },
   ],
   email: 'construct@brahmanibuildcon.com',
 

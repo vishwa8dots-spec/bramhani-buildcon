@@ -114,7 +114,8 @@
     const html = document.documentElement;
     html.dataset.theme = theme;
     try {
-      localStorage.setItem('bb-theme', theme);
+      // remember the theme unless the visitor turned off preference cookies
+      if (!/bb_cookie_consent=[^;]*%22preferences%22%3Afalse/.test(document.cookie)) localStorage.setItem('bb-theme', theme);
     } catch {}
     metaColor()?.setAttribute('content', theme === 'dark' ? '#080c14' : '#fafaf8');
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) =>

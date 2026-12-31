@@ -1,0 +1,394 @@
+---
+/**
+ * Cookie consent banner + preferences panel.
+ *
+ * The visitor's choice is saved in a first-party cookie `bb_cookie_consent`
+ * (JSON: { v, necessary, preferences, analytics, marketing, at }) for 180 days.
+ * Other scripts read it with `window.bbConsent.get()` and listen for the
+ * `bb:consent` event before loading any analytics or marketing tags.
+ * Any element with [data-cookie-settings] reopens the panel (footer link).
+ */
+import Button from '../ui/Button.astro';
+
+const groups = [
+  { id: 'necessary', title: 'Essential', text: 'Needed for the site to work, such as remembering this cookie choice and keeping the enquiry form secure.', locked: true },
+  { id: 'preferences', title: 'Preferences', text: 'Remember settings like light or dark theme between visits.' },
+  { id: 'analytics', title: 'Analytics', text: 'Help us understand which pages are useful, using anonymous visit statistics.' },
+  { id: 'marketing', title: 'Marketing', text: 'Allow embedded content such as maps and social media to set their own cookies.' },
+];
+---
+<div class="cookie" data-cookie hidden>
+  <section class="cookie__card" role="dialog" aria-modal="false" aria-labelledby="cookie-title" aria-describedby="cookie-desc">
+    <div class="cookie__head">
+      <span class="cookie__ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3Z" />
+          <circle cx="8.5" cy="11" r="1" fill="currentColor" /><circle cx="12" cy="16" r="1" fill="currentColor" /><circle cx="15.5" cy="13" r="0.8" fill="currentColor" />
+        </svg>
+      </span>
+      <div>
+        <h2 id="cookie-title" class="cookie__title">We value your privacy</h2>
+        <p id="cookie-desc" class="cookie__text">
+          We use cookies to keep this site working and, with your permission, to remember your settings and understand how it is used.
+          <a href="/privacy/#cookies">Read our cookie policy</a>.
+        </p>
+      </div>
+      <button type="button" class="cookie__close" data-cookie-reject aria-label="Close and reject optional cookies">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+
+    <div class="cookie__prefs" data-cookie-prefs hidden>
+      {
+        groups.map((g) => (
+          <label class="cookie__row">
+            <span class="cookie__row-txt">
+              <strong>
+                {g.title}
+                {g.locked && <em>Always on</em>}
+              </strong>
+              <small>{g.text}</small>
+            </span>
+            <span class="cookie__switch">
+              <input type="checkbox" name={g.id} data-cookie-group={g.id} checked={g.locked} disabled={g.locked} />
+              <span aria-hidden="true" />
+            </span>
+          </label>
+        ))
+      }
+    </div>
+
+    <div class="cookie__actions">
+      <Button variant="primary" size="sm" data-cookie-accept>Accept all</Button>
+      <Button variant="outline" size="sm" data-cookie-reject>Reject optional</Button>
+      <button type="button" class="cookie__link" data-cookie-customise aria-expanded="false">Customise</button>
+      <Button variant="primary" size="sm" class="cookie__save" data-cookie-save hidden>Save my choices</Button>
+    </div>
+  </section>
+</div>
+
+<style>
+  .cookie {
+    position: fixed;
+    z-index: 1200;
+    right: clamp(0.75rem, 2vw, 1.5rem);
+    bottom: max(clamp(0.75rem, 2vw, 1.5rem), env(safe-area-inset-bottom));
+    width: min(440px, calc(100vw - 1.5rem));
+  }
+  .cookie[hidden] {
+    display: none;
+  }
+  .cookie__card {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem 1.25rem 1.15rem;
+    border-radius: var(--radius-lg, 18px);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg, 0 24px 60px -24px rgba(15, 23, 42, 0.45));
+    max-height: calc(100svh - 2rem);
+    overflow: auto;
+    animation: cookie-in 500ms var(--ease-out, ease-out) both;
+  }
+  .cookie__card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    border-radius: inherit;
+    background: var(--gold-grad);
+  }
+  @keyframes cookie-in {
+    from { opacity: 0; transform: translateY(24px); }
+  }
+  .cookie__head {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0.85rem;
+    align-items: start;
+  }
+  .cookie__ico {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--gold) 16%, transparent);
+    color: var(--gold-text);
+  }
+  .cookie__title {
+    font-size: 1.05rem;
+    line-height: 1.3;
+    margin: 0.1rem 0 0.3rem;
+    color: var(--heading);
+  }
+  .cookie__text {
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--text-2);
+    margin: 0;
+  }
+  .cookie__text a {
+    color: var(--gold-text);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+  .cookie__close {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+  .cookie__close:hover {
+    background: color-mix(in srgb, var(--heading) 8%, transparent);
+    color: var(--heading);
+  }
+
+  .cookie__prefs {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .cookie__prefs[hidden] {
+    display: none;
+  }
+  .cookie__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    cursor: pointer;
+  }
+  .cookie__row-txt {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .cookie__row strong {
+    font-size: 0.88rem;
+    color: var(--heading);
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .cookie__row em {
+    font-style: normal;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--gold) 16%, transparent);
+    color: var(--gold-text);
+  }
+  .cookie__row small {
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: var(--text-2);
+  }
+  .cookie__switch {
+    position: relative;
+    flex: none;
+    width: 42px;
+    height: 24px;
+  }
+  .cookie__switch input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .cookie__switch span {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--line-strong, #cbd5e1);
+    transition: background 250ms;
+    pointer-events: none;
+  }
+  .cookie__switch span::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transition: transform 250ms var(--ease-out, ease-out);
+  }
+  .cookie__switch input:checked + span {
+    background: var(--gold);
+  }
+  .cookie__switch input:checked + span::after {
+    transform: translateX(18px);
+  }
+  .cookie__switch input:disabled + span {
+    opacity: 0.6;
+  }
+  .cookie__switch input:focus-visible + span {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .cookie__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .cookie__actions [hidden] {
+    display: none;
+  }
+  .cookie__link {
+    margin-left: auto;
+    border: 0;
+    background: none;
+    padding: 0.4rem 0.2rem;
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--heading);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .cookie.is-custom .cookie__link {
+    margin-left: 0;
+  }
+  .cookie.is-custom .cookie__save {
+    margin-left: auto;
+  }
+
+  /* phones: full-width bottom sheet, buttons share the row */
+  @media (max-width: 559px) {
+    .cookie {
+      left: 0.5rem;
+      right: 0.5rem;
+      bottom: max(0.5rem, env(safe-area-inset-bottom));
+      width: auto;
+    }
+    .cookie__card {
+      padding: 1.1rem 1rem 1rem;
+    }
+    .cookie__actions :global(.btn) {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+    .cookie__link {
+      margin-inline: auto;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cookie__card {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  type Consent = { v: number; necessary: true; preferences: boolean; analytics: boolean; marketing: boolean; at: string };
+  const NAME = 'bb_cookie_consent';
+  const VERSION = 1;
+  const MAX_AGE = 60 * 60 * 24 * 180; // 180 days
+
+  const read = (): Consent | null => {
+    const m = document.cookie.match(new RegExp(`(?:^|; )${NAME}=([^;]*)`));
+    if (!m) return null;
+    try {
+      const c = JSON.parse(decodeURIComponent(m[1])) as Consent;
+      return c.v === VERSION ? c : null;
+    } catch {
+      return null;
+    }
+  };
+  const write = (c: Consent) => {
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${NAME}=${encodeURIComponent(JSON.stringify(c))}; Max-Age=${MAX_AGE}; Path=/; SameSite=Lax${secure}`;
+  };
+
+  const w = window as Window & { bbConsent?: { get: () => Consent | null; open: () => void } };
+  const root = document.querySelector<HTMLElement>('[data-cookie]');
+
+  if (root) {
+    const prefs = root.querySelector<HTMLElement>('[data-cookie-prefs]')!;
+    const customise = root.querySelector<HTMLButtonElement>('[data-cookie-customise]')!;
+    const save = root.querySelector<HTMLElement>('[data-cookie-save]')!;
+    const boxes = [...root.querySelectorAll<HTMLInputElement>('[data-cookie-group]')];
+
+    const fill = (c: Consent | null) =>
+      boxes.forEach((b) => {
+        if (!b.disabled) b.checked = Boolean(c?.[b.name as keyof Consent]);
+      });
+
+    const showPrefs = (on: boolean) => {
+      prefs.hidden = !on;
+      save.hidden = !on;
+      root.classList.toggle('is-custom', on);
+      customise.setAttribute('aria-expanded', String(on));
+      customise.textContent = on ? 'Hide options' : 'Customise';
+    };
+
+    const open = (withPrefs = false) => {
+      fill(read());
+      showPrefs(withPrefs);
+      root.hidden = false;
+    };
+    const close = () => {
+      root.hidden = true;
+    };
+
+    const commit = (choice: Partial<Consent>) => {
+      const c: Consent = { v: VERSION, necessary: true, preferences: false, analytics: false, marketing: false, ...choice, at: new Date().toISOString() };
+      write(c);
+      // without preference consent, forget the saved theme (it falls back to the system setting)
+      if (!c.preferences) {
+        try {
+          localStorage.removeItem('bb-theme');
+        } catch {}
+      }
+      document.dispatchEvent(new CustomEvent('bb:consent', { detail: c }));
+      close();
+    };
+
+    root.querySelector('[data-cookie-accept]')?.addEventListener('click', () => commit({ preferences: true, analytics: true, marketing: true }));
+    root.querySelectorAll('[data-cookie-reject]').forEach((b) => b.addEventListener('click', () => commit({})));
+    customise.addEventListener('click', () => showPrefs(prefs.hidden));
+    save.addEventListener('click', () => {
+      const choice: Partial<Consent> = {};
+      boxes.forEach((b) => {
+        if (!b.disabled) (choice as Record<string, boolean>)[b.name] = b.checked;
+      });
+      commit(choice);
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && read()) close();
+    });
+
+    // reopen from any [data-cookie-settings] link (footer, privacy page)
+    document.addEventListener('click', (e) => {
+      const t = (e.target as HTMLElement).closest('[data-cookie-settings]');
+      if (!t) return;
+      e.preventDefault();
+      open(true);
+    });
+
+    w.bbConsent = { get: read, open: () => open(true) };
+
+    // first visit (or policy version changed): show after the page settles
+    if (!read()) {
+      const show = () => window.setTimeout(() => open(false), 1200);
+      if (document.readyState === 'complete') show();
+      else window.addEventListener('load', show, { once: true });
+    }
+  }
+</script>

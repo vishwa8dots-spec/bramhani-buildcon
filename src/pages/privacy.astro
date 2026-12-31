@@ -2,12 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/layout/PageHero.astro';
 import { site, fullAddress } from '../data/site';
-const updated = '30 November 2026';
+const updated = '31 December 2026';
 const sections = [
   { id: 'who-we-are', label: 'Who we are' },
   { id: 'what-we-collect', label: 'What we collect' },
   { id: 'how-we-use-it', label: 'How we use it' },
   { id: 'storage', label: 'How it is sent and stored' },
+  { id: 'cookies', label: 'Cookies' },
   { id: 'third-party', label: 'Third-party services' },
   { id: 'your-choices', label: 'Your choices' },
   { id: 'changes', label: 'Changes' },
@@ -54,7 +55,7 @@ const sections = [
           <li><strong>Phone calls and emails:</strong> whatever you share with us when you call or write.</li>
         </ul>
         <p>
-          This website does not use advertising or analytics cookies, and it does not ask you to create an account.
+          This website does not ask you to create an account. How we use cookies is explained in the <a href="#cookies">Cookies</a> section below.
         </p>
 
         <h2 id="how-we-use-it">How we use it</h2>
@@ -68,6 +69,21 @@ const sections = [
           The enquiry form sends your details over an encrypted (HTTPS) connection to our web server, which forwards them by email to our team.
           Enquiries are kept in our business email for as long as needed to respond and to keep records of our projects, and are then deleted. We
           use temporary records of IP addresses for a short time to limit repeated form submissions.
+        </p>
+
+        <h2 id="cookies">Cookies</h2>
+        <p>
+          Cookies are small text files saved by your browser. On your first visit we ask which optional cookies you allow, and we save your answer
+          for 180 days. You can change it at any time.
+        </p>
+        <ul>
+          <li><strong>Essential (always on):</strong> remember your cookie choice (<code>bb_cookie_consent</code>) and keep the enquiry form secure.</li>
+          <li><strong>Preferences:</strong> remember settings such as light or dark theme between visits.</li>
+          <li><strong>Analytics:</strong> anonymous visit statistics that show us which pages are useful. Only used if you allow them.</li>
+          <li><strong>Marketing:</strong> lets embedded services such as Google Maps and social media set their own cookies. Only used if you allow them.</li>
+        </ul>
+        <p>
+          <button type="button" class="btn btn--outline btn--sm" data-cookie-settings><span>Change cookie settings</span></button>
         </p>
 
         <h2 id="third-party">Third-party services</h2>
