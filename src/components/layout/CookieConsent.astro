@@ -18,7 +18,8 @@ const groups = [
 ];
 ---
 <button type="button" class="cookie-fab" data-cookie-fab aria-label="Cookie settings" aria-haspopup="dialog" hidden>
-  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <span class="cookie-fab__ring" aria-hidden="true"></span>
+  <svg class="cookie-fab__ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3Z" />
           <circle cx="8.5" cy="11" r="1" fill="currentColor" /><circle cx="12" cy="16" r="1" fill="currentColor" /><circle cx="15.5" cy="13" r="0.8" fill="currentColor" />
   </svg>
@@ -84,29 +85,55 @@ const groups = [
     bottom: max(1.25rem, env(safe-area-inset-bottom));
     display: grid;
     place-items: center;
-    width: 52px;
-    height: 52px;
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
-    border: 1px solid var(--line-strong, var(--line));
-    background: var(--surface);
-    color: var(--gold-text);
-    box-shadow: 0 14px 30px -14px rgba(var(--shadow-rgb, 15, 23, 42), 0.55);
+    color: #14181f;
+    background: var(--gold-grad);
+    background-size: 220% 100%;
+    box-shadow:
+      0 14px 30px -12px rgba(138, 100, 32, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55);
     cursor: pointer;
-    transition: transform 300ms var(--ease-spring, ease), background 300ms, color 300ms;
+    transition: transform 380ms var(--ease-spring, ease), background-position 700ms var(--ease-out, ease-out);
     animation: cookie-fab-in 450ms var(--ease-out, ease-out) both;
+    -webkit-tap-highlight-color: transparent;
   }
   .cookie-fab[hidden] {
     display: none;
   }
   .cookie-fab:hover,
   .cookie-fab:focus-visible {
-    transform: scale(1.08) rotate(-12deg);
-    background: var(--gold-grad);
-    color: #14181f;
+    background-position: 100% 0;
+  }
+  .cookie-fab:active {
+    transform: scale(0.9);
   }
   .cookie-fab:focus-visible {
     outline: 2px solid var(--gold);
     outline-offset: 3px;
+  }
+  /* same pulsing gold ring as the share button */
+  .cookie-fab__ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: cookie-pulse 2.6s ease-out infinite;
+    animation-delay: 1.3s; /* alternates with the share button's pulse */
+  }
+  @keyframes cookie-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(201, 154, 72, 0.55); }
+    75%, 100% { box-shadow: 0 0 0 16px rgba(201, 154, 72, 0); }
+  }
+  .cookie-fab__ico {
+    transition: transform 450ms var(--ease-spring, ease);
+  }
+  .cookie-fab:hover .cookie-fab__ico,
+  .cookie-fab:focus-visible .cookie-fab__ico {
+    transform: rotate(-20deg) scale(1.08);
   }
   .cookie-fab__tip {
     position: absolute;
@@ -114,7 +141,7 @@ const groups = [
     top: 50%;
     translate: 0 -50%;
     padding: 0.35rem 0.7rem;
-    border-radius: 8px;
+    border-radius: 999px;
     background: var(--inverse);
     color: var(--inverse-fg);
     font-size: 0.75rem;
@@ -135,8 +162,8 @@ const groups = [
   }
   @media (max-width: 599px) {
     .cookie-fab {
-      width: 46px;
-      height: 46px;
+      width: 52px;
+      height: 52px;
       right: max(0.9rem, env(safe-area-inset-right));
       bottom: max(0.9rem, env(safe-area-inset-bottom));
     }
@@ -366,7 +393,8 @@ const groups = [
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cookie__card {
+    .cookie__card,
+    .cookie-fab__ring {
       animation: none;
     }
   }
