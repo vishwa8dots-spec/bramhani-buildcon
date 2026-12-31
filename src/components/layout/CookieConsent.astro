@@ -17,6 +17,14 @@ const groups = [
   { id: 'marketing', title: 'Marketing', text: 'Allow embedded content such as maps and social media to set their own cookies.' },
 ];
 ---
+<button type="button" class="cookie-fab" data-cookie-fab aria-label="Cookie settings" aria-haspopup="dialog" hidden>
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a9 9 0 1 0 9 9 3 3 0 0 1-3.5-3A3 3 0 0 1 14 5.5 3 3 0 0 1 12 3Z" />
+          <circle cx="8.5" cy="11" r="1" fill="currentColor" /><circle cx="12" cy="16" r="1" fill="currentColor" /><circle cx="15.5" cy="13" r="0.8" fill="currentColor" />
+  </svg>
+  <span class="cookie-fab__tip" aria-hidden="true">Cookie settings</span>
+</button>
+
 <div class="cookie" data-cookie hidden>
   <section class="cookie__card" role="dialog" aria-modal="false" aria-labelledby="cookie-title" aria-describedby="cookie-desc">
     <div class="cookie__head">
@@ -68,6 +76,75 @@ const groups = [
 </div>
 
 <style>
+  /* ---------- Floating cookie button (bottom-right, mirrors the share button on the left) ---------- */
+  .cookie-fab {
+    position: fixed;
+    z-index: 400;
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong, var(--line));
+    background: var(--surface);
+    color: var(--gold-text);
+    box-shadow: 0 14px 30px -14px rgba(var(--shadow-rgb, 15, 23, 42), 0.55);
+    cursor: pointer;
+    transition: transform 300ms var(--ease-spring, ease), background 300ms, color 300ms;
+    animation: cookie-fab-in 450ms var(--ease-out, ease-out) both;
+  }
+  .cookie-fab[hidden] {
+    display: none;
+  }
+  .cookie-fab:hover,
+  .cookie-fab:focus-visible {
+    transform: scale(1.08) rotate(-12deg);
+    background: var(--gold-grad);
+    color: #14181f;
+  }
+  .cookie-fab:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+  .cookie-fab__tip {
+    position: absolute;
+    right: calc(100% + 0.6rem);
+    top: 50%;
+    translate: 0 -50%;
+    padding: 0.35rem 0.7rem;
+    border-radius: 8px;
+    background: var(--inverse);
+    color: var(--inverse-fg);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(6px);
+    transition: opacity 200ms, transform 200ms;
+    pointer-events: none;
+  }
+  .cookie-fab:hover .cookie-fab__tip,
+  .cookie-fab:focus-visible .cookie-fab__tip {
+    opacity: 1;
+    transform: none;
+  }
+  @keyframes cookie-fab-in {
+    from { opacity: 0; transform: scale(0.5); }
+  }
+  @media (max-width: 599px) {
+    .cookie-fab {
+      width: 46px;
+      height: 46px;
+      right: max(0.9rem, env(safe-area-inset-right));
+      bottom: max(0.9rem, env(safe-area-inset-bottom));
+    }
+    .cookie-fab__tip {
+      display: none;
+    }
+  }
+
   .cookie {
     position: fixed;
     z-index: 1200;
@@ -338,14 +415,21 @@ const groups = [
       customise.textContent = on ? 'Hide options' : 'Customise';
     };
 
+    const fab = document.querySelector<HTMLButtonElement>('[data-cookie-fab]');
     const open = (withPrefs = false) => {
       fill(read());
       showPrefs(withPrefs);
       root.hidden = false;
+      if (fab) fab.hidden = true;
     };
     const close = () => {
       root.hidden = true;
+      if (fab) {
+        fab.hidden = false;
+        fab.focus({ preventScroll: true });
+      }
     };
+    fab?.addEventListener('click', () => open(true));
 
     const commit = (choice: Partial<Consent>) => {
       const c: Consent = { v: VERSION, necessary: true, preferences: false, analytics: false, marketing: false, ...choice, at: new Date().toISOString() };
@@ -371,7 +455,7 @@ const groups = [
       commit(choice);
     });
     root.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && read()) close();
+      if (e.key === 'Escape') close();
     });
 
     // reopen from any [data-cookie-settings] link (footer, privacy page)
@@ -385,7 +469,9 @@ const groups = [
     w.bbConsent = { get: read, open: () => open(true) };
 
     // first visit (or policy version changed): show after the page settles
-    if (!read()) {
+    if (read()) {
+      if (fab) fab.hidden = false;
+    } else {
       const show = () => window.setTimeout(() => open(false), 1200);
       if (document.readyState === 'complete') show();
       else window.addEventListener('load', show, { once: true });

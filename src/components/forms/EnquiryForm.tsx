@@ -3,6 +3,8 @@ import './enquiry-form.css';
 
 interface Props {
   endpoint: string;
+  /** Web3Forms access key (used when the endpoint is api.web3forms.com) */
+  accessKey?: string;
   projectTypes: string[];
   phoneHref: string;
   phoneDisplay: string;
@@ -44,7 +46,7 @@ function validate(v: Values): Errors {
 
 const order: Field[] = ['name', 'phone', 'email', 'type', 'location', 'message'];
 
-export default function EnquiryForm({ endpoint, projectTypes, phoneHref, phoneDisplay, defaultType = '', source = '', privacyHref = '/privacy/' }: Props) {
+export default function EnquiryForm({ endpoint, accessKey = '', projectTypes, phoneHref, phoneDisplay, defaultType = '', source = '', privacyHref = '/privacy/' }: Props) {
   const [values, setValues] = useState<Values>({ ...empty, type: defaultType });
   const [errors, setErrors] = useState<Errors>({});
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
@@ -94,7 +96,22 @@ export default function EnquiryForm({ endpoint, projectTypes, phoneHref, phoneDi
     setStatus('sending');
     setServerMessage('');
     const honeypot = (formRef.current?.elements.namedItem('company_website') as HTMLInputElement | null)?.value ?? '';
-    const payload = {
+    const web3 = /web3forms\.com/.test(endpoint);
+    const payload: Record<string, unknown> = web3
+      ? {
+          access_key: accessKey,
+          subject: `New website enquiry: ${values.type} from ${values.name.trim()}`,
+          from_name: 'Brahmani Buildcon Website',
+          botcheck: honeypot ? true : '',
+          Name: values.name.trim(),
+          Phone: normaliseIndianPhone(values.phone),
+          ...(values.email.trim() ? { email: values.email.trim() } : {}),
+          'Project type': values.type,
+          'Project location': values.location.trim() || 'Not given',
+          Message: values.message.trim() || 'No message',
+          'Sent from page': `${window.location.origin}${source || window.location.pathname}`,
+        }
+      : {
       name: values.name.trim(),
       phone: normaliseIndianPhone(values.phone),
       phone_as_typed: values.phone.trim(),
@@ -106,25 +123,32 @@ export default function EnquiryForm({ endpoint, projectTypes, phoneHref, phoneDi
       company_website: honeypot,
       elapsed_ms: Date.now() - startedAt.current,
       _subject: `Website enquiry: ${values.type} — ${values.name.trim()}`,
-    };
+        };
 
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 20000);
     try {
+      // Web3Forms: plain form data (no CORS preflight, which its firewall rejects). Others: JSON.
+      let body: BodyInit;
+      if (web3) {
+        const fd = new FormData();
+        Object.entries(payload).forEach(([k, v]) => fd.append(k, String(v ?? '')));
+        body = fd;
+      } else body = JSON.stringify(payload);
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(payload),
+        headers: web3 ? { Accept: 'application/json' } : { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body,
         signal: controller.signal,
       });
-      let data: { ok?: boolean; error?: string; message?: string; errors?: unknown } = {};
+      let data: { ok?: boolean; success?: boolean; error?: string; message?: string; errors?: unknown } = {};
       try {
         data = await res.json();
       } catch {
         /* non-JSON response */
       }
-      // Only an explicit { ok: true } counts as delivered (our PHP handler and Formspree both send it).
-      if (!res.ok || data.ok !== true) {
+      // Only an explicit { ok: true } (PHP handler / Formspree) or { success: true } (Web3Forms) counts as delivered.
+      if (!res.ok || (data.ok !== true && data.success !== true)) {
         throw new Error(data.error || data.message || (res.ok ? 'The enquiry service did not confirm delivery.' : `The server answered with status ${res.status}.`));
       }
       setSubmittedName(values.name.trim().split(' ')[0]);

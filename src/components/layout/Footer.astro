@@ -841,6 +841,19 @@ const sparks = [6, 14, 23, 31, 42, 50, 58, 67, 76, 84, 93];
     font-size: 0.875rem;
     color: var(--footer-fg-2);
   }
+  /* keep the back-to-top button clear of the floating cookie button (bottom-right) */
+  .footer-bottom {
+    padding-right: calc(4.5rem + env(safe-area-inset-right));
+  }
+  @media (max-width: 599px) {
+    .footer-bottom {
+      padding-right: 0;
+    }
+    .footer-bottom__links {
+      gap: 1.1rem !important;
+      white-space: nowrap;
+    }
+  }
   /* phones: keep the links clear of the floating share button (bottom-left) */
   @media (max-width: 767px) {
     .footer-bottom__links {

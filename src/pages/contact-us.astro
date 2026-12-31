@@ -7,7 +7,9 @@ import EnquiryForm from '../components/forms/EnquiryForm';
 import { site, fullAddress } from '../data/site';
 import { enquiryTypes } from '../data/services';
 
-const endpoint = import.meta.env.PUBLIC_ENQUIRY_ENDPOINT || '/api/enquiry.php';
+// Enquiries go to Web3Forms (emails the team). The access key is public by design: it only allows sending to the inbox set up in Web3Forms.
+const endpoint = import.meta.env.PUBLIC_ENQUIRY_ENDPOINT || 'https://api.web3forms.com/submit';
+const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY || '4efefe21-f5dc-47a6-b6ba-2619023ea450';
 const contactLd = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
@@ -224,7 +226,7 @@ const steps = ['Your details', 'Project type', 'Send'];
             ))}
           </ol>
         </div>
-        <EnquiryForm client:load endpoint={endpoint} projectTypes={enquiryTypes} phoneHref={site.phones[0].href} phoneDisplay={site.phones[0].display} privacyHref="/privacy/" />
+        <EnquiryForm client:load endpoint={endpoint} accessKey={accessKey} projectTypes={enquiryTypes} phoneHref={site.phones[0].href} phoneDisplay={site.phones[0].display} privacyHref="/privacy/" />
         <noscript>
           <p class="c-noscript">
             The enquiry form needs JavaScript. Please call <a href={site.phones[0].href}>{site.phones[0].display}</a> or email
