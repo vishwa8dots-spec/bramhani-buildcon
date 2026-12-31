@@ -78,7 +78,6 @@ const personLd = {
   worksFor: { '@id': new URL('/#organization', Astro.site).href },
 };
 
-const founderShort = founder.name.split(' ').filter((_, i, a) => i === 0 || i === a.length - 1).join(' ');
 const projectsStat = site.stats.find((x) => /project/i.test(x.label));
 const founderStats = [
   { value: experienceYears, suffix: '+', label: 'Years of experience' },
@@ -87,7 +86,7 @@ const founderStats = [
 ];
 const principles = ['Plan carefully.', 'Build with in-house teams.', 'Hand over what was agreed.'];
 const milestones = [
-  { when: String(site.foundingYear), title: `${site.formerName} begins`, text: `The first construction sites, built on the vision of ${site.founder}.` },
+  { when: String(site.foundingYear), title: 'The journey begins', text: `The first construction sites, built on the vision of ${site.founder}.` },
   { when: 'Early years', title: 'Raj Garden Tower', text: "One of the company's earliest projects: the first building of Raj Garden Tower in Ahmedabad." },
   { when: String(site.currentNameSince), title: `Renamed ${site.name}`, text: 'The company continues under a new name, with its own technical, site and administration teams.' },
   { when: 'Today', title: `${projectsStat?.value ?? 55}${projectsStat?.suffix ?? '+'} projects delivered`, text: 'Residential, commercial, hostel / PG and government projects across Gujarat.' },
@@ -147,12 +146,8 @@ const milestones = [
 
 
           <div class="lt-fdr__plate">
-            <span class="lt-fdr__role">{founder.role} · {site.formerName}</span>
+            <span class="lt-fdr__role">{founder.role} · Since {site.foundingYear}</span>
             <strong>{founder.name}</strong>
-            <svg class="lt-fdr__sign" viewBox="0 0 300 64" aria-hidden="true">
-              <text x="4" y="46">{founderShort}</text>
-              <path d="M6 56C70 50 160 60 292 48" />
-            </svg>
           </div>
         </div>
 
@@ -551,11 +546,17 @@ const milestones = [
           <li>
             <a href={site.phones[0].href} class="lt-cta__tile">
               <span class="lt-cta__ico"><Icon name="phone" size={20} /></span>
-              <span><small>Phone</small>Call us</span>
+              <span><small>Phone</small>{site.phones[0].display}</span>
             </a>
           </li>
           <li>
-            <a href={`mailto:${site.email}`} class="lt-cta__tile">
+            <a href={`https://wa.me/${site.whatsapp.replace('+', '')}`} class="lt-cta__tile" target="_blank" rel="noopener">
+              <span class="lt-cta__ico"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></span>
+              <span><small>WhatsApp</small>+91 99099 99691</span>
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${site.email}`} class="lt-cta__tile lt-cta__tile--mail">
               <span class="lt-cta__ico"><Icon name="mail" size={20} /></span>
               <span><small>Email</small>{site.email}</span>
             </a>
@@ -2621,6 +2622,29 @@ const milestones = [
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--gold-light);
+  }
+  /* email: always on one line; the size shrinks on narrow phones instead of wrapping */
+  .lt-cta__tile--mail {
+    overflow-wrap: normal;
+  }
+  .lt-cta__tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lt-cta__tiles > li {
+    min-width: 0;
+    container-type: inline-size; /* the email size below follows the tile width */
+  }
+  .lt-cta__tile--mail > span:last-child {
+    min-width: 0;
+    white-space: nowrap;
+    /* (tile width - padding - icon - gap) / 17: the address is about 16.2 em wide */
+    font-size: clamp(0.62rem, calc((100cqi - 5.6rem) / 17), 1rem);
+  }
+  @media (max-width: 479px) {
+    .lt-cta__panel { padding-inline: 1.15rem; }
+    .lt-cta__tile { padding: 0.85rem 0.8rem; gap: 0.7rem; }
+    .lt-cta__tile .lt-cta__ico { width: 2.3rem; height: 2.3rem; }
+    .lt-cta__tile--mail > span:last-child { font-size: clamp(0.62rem, calc((100cqi - 4.8rem) / 17), 1rem); }
   }
   .lt-cta__ico {
     display: grid;

@@ -16,7 +16,7 @@ const badgeText = 'BRAHMANI BUILDCON • BUILDING GUJARAT SINCE 1997 • ';
   <div class="hero__media" data-hero-media aria-hidden="true">
     <picture>
       <source media="(max-width: 767px)" srcset={hero.videoPosterMobile} />
-      <img class="hero__poster" src={hero.videoPoster} alt="" width="1024" height="576" fetchpriority="high" decoding="async" />
+      <img class="hero__poster" src={hero.videoPoster} alt="" width="1920" height="1080" fetchpriority="high" decoding="async" />
     </picture>
     {
       hasVideo && (
@@ -29,6 +29,7 @@ const badgeText = 'BRAHMANI BUILDCON • BUILDING GUJARAT SINCE 1997 • ';
           data-hero-video
           data-src={hero.video}
           data-src-mobile={hero.videoMobile ?? ''}
+          data-src-fallback={hero.videoFallback ?? ''}
         />
       )
     }
@@ -595,16 +596,28 @@ const badgeText = 'BRAHMANI BUILDCON • BUILDING GUJARAT SINCE 1997 • ';
       };
       const boot = () => {
         const mobile = window.matchMedia('(max-width: 767px)').matches;
-        const src = (mobile && video.dataset.srcMobile) || video.dataset.src;
-        if (!src) return;
-        video.src = src;
-        video.play().then(
-          () => {
-            video.classList.add('is-playing');
-            if (toggle) toggle.hidden = false;
-          },
-          () => video.removeAttribute('src'),
-        );
+        const main = (mobile && video.dataset.srcMobile) || video.dataset.src || '';
+        const fallback = video.dataset.srcFallback || '';
+        // AV1 WebM where the browser can decode it, otherwise the MP4 (H.264) copy
+        const isWebm = /\.webm($|\?)/i.test(main);
+        const canMain = !isWebm || video.canPlayType('video/webm; codecs="av01.0.08M.08"') !== '';
+        const first = canMain ? main : fallback;
+        if (!first) return;
+        const start = (src: string, next: string) => {
+          video.src = src;
+          video.play().then(
+            () => {
+              video.classList.add('is-playing');
+              if (toggle) toggle.hidden = false;
+            },
+            () => {
+              // could not play this file: try the fallback once, otherwise keep the poster
+              if (next && next !== src) start(next, '');
+              else video.removeAttribute('src');
+            },
+          );
+        };
+        start(first, first === fallback ? '' : fallback);
       };
       if (document.readyState === 'complete') boot();
       else window.addEventListener('load', boot, { once: true });

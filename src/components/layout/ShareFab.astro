@@ -8,7 +8,7 @@
 import { site } from '../../data/site';
 
 const social = Object.fromEntries(site.social.map((s) => [s.icon, s.href])) as Record<string, string>;
-const wa = site.phones[0].e164.replace('+', '');
+const wa = site.whatsapp.replace('+', '');
 
 const items = [
   {

@@ -24,7 +24,7 @@ export const founder = {
   role: 'Founder',
   photo: '/media/leadership/founder/mansukhbhai-patel.webp' as string | null,
   story: [
-    `${site.name} began in ${site.foundingYear} as ${site.formerName}, built on the vision of ${site.founder}. One of the company's earliest projects was the first building of Raj Garden Tower in Ahmedabad.`,
+    `${site.name} began in ${site.foundingYear}, built on the vision of ${site.founder}. One of the company's earliest projects was the first building of Raj Garden Tower in Ahmedabad.`,
     `From those first sites grew a business with its own technical, site and administration teams, and in ${site.currentNameSince} the company continued under the name ${site.name}. The approach set at the start still guides the work today: plan carefully, build with in-house teams, and hand over what was agreed.`,
   ],
   facts: [

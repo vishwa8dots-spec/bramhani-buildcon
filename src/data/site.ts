@@ -9,7 +9,7 @@ export const site = {
   formerName: 'Shri Krushna Construction',
   foundingYear: 1997,
   currentNameSince: 2015,
-  founder: 'Mansukhbhai Mohanbhai Patel',
+  founder: 'Mansukhbhai Patel',
   tagline: 'Residential, commercial, hostel and infrastructure construction in Ahmedabad and across Gujarat.',
   description:
     'Brahmani Buildcon is an Ahmedabad construction company working since 1997 on residential, commercial, hostel / PG and government projects across Gujarat.',
@@ -18,6 +18,8 @@ export const site = {
     { display: '+91 99099 99691', href: 'tel:+919909999691', e164: '+919909999691' },
     { display: '+91 99988 69199', href: 'tel:+919998869199', e164: '+919998869199' },
   ],
+  /** WhatsApp chat number (used by every WhatsApp button) */
+  whatsapp: '+919909999691',
   email: 'construct@brahmanibuildcon.com',
 
   address: {
@@ -62,11 +64,12 @@ export const site = {
    * reduced motion is on.
    */
   hero: {
-    /** Home hero background video (one 1024x576 file for every screen; object-fit: cover crops it). */
-    video: '/media/video/Home-hero-video.mp4' as string | null,
+    /** Home hero background video: 1080p AV1 WebM. Browsers that cannot play AV1 (older Safari / iPhone) get `videoFallback`. */
+    video: '/media/video/Brahmani-hero-1080p.webm' as string | null,
+    videoFallback: '/media/video/Home-hero-video.mp4' as string | null,
     videoMobile: null as string | null,
-    videoPoster: '/media/video/home-hero-poster.jpg',
-    videoPosterMobile: '/media/video/home-hero-poster.jpg',
+    videoPoster: '/media/video/brahmani-hero-poster-1920.jpg',
+    videoPosterMobile: '/media/video/brahmani-hero-poster-960.jpg',
     poster: '/media/site/site-photo-mosaic-facade-01',
     posterAlt: 'Completed eight-storey Brahmani Buildcon building with a multicoloured tiled façade and timber-tone louvred balconies',
     secondary: '/media/site/site-photo-curved-facade-01',
