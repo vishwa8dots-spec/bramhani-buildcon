@@ -49,14 +49,6 @@ const badgeText = 'BRAHMANI BUILDCON • BUILDING GUJARAT SINCE 1997 • ';
         <span class="hero__line"><span class="h-rise" style="--d:3">Built on <span class="accent">Trust.</span></span></span>
       </h1>
 
-      <p class="hero__rotator h-anim" style="--d:4">
-        <span class="hero__rotator-label">We build</span>
-        <span class="hero__words" data-hero-words aria-hidden="true">
-          {words.map((w, i) => <span class:list={['hero__word', i === 0 && 'is-current']}>{w}</span>)}
-        </span>
-        <span class="sr-only">homes, offices, hostels, hospitals and landmarks</span>
-      </p>
-
       <p class="hero__support h-anim" style="--d:5">
         Residential towers, commercial complexes, hostels and government buildings across Gujarat, delivered by our own
         technical and site teams for {years}+ years.
@@ -136,27 +128,40 @@ const badgeText = 'BRAHMANI BUILDCON • BUILDING GUJARAT SINCE 1997 • ';
   .hero__video.is-playing {
     opacity: 1;
   }
-  /* Theme-aware shade keeps the copy readable over moving footage */
+  /* Dark see-through shade behind the copy in BOTH themes, so the video stays vivid
+     (no white wash) and light text stays readable. Only the bottom edge fades into the page. */
   .hero__shade {
     position: absolute;
     inset: 0;
     z-index: -2;
-    /* light: soft white wash only behind the copy, then clear so the video is the focus */
     background:
-      linear-gradient(90deg, color-mix(in srgb, var(--paper) 86%, transparent) 0%, color-mix(in srgb, var(--paper) 72%, transparent) 26%, color-mix(in srgb, var(--paper) 30%, transparent) 44%, transparent 60%),
-      linear-gradient(0deg, var(--paper) 0%, transparent 14%);
-  }
-  :global(html[data-theme='dark']) .hero__shade {
-    background:
-      linear-gradient(90deg, color-mix(in srgb, var(--paper) 82%, transparent) 0%, color-mix(in srgb, var(--paper) 62%, transparent) 28%, color-mix(in srgb, var(--paper) 22%, transparent) 50%, transparent 66%),
-      linear-gradient(0deg, var(--paper) 0%, transparent 16%);
+      linear-gradient(90deg, rgba(8, 12, 20, 0.78) 0%, rgba(8, 12, 20, 0.6) 30%, rgba(8, 12, 20, 0.22) 55%, rgba(8, 12, 20, 0.05) 75%, transparent 100%),
+      linear-gradient(0deg, var(--paper) 0%, transparent 12%);
   }
   @media (max-width: 899px) {
-    .hero__shade,
-    :global(html[data-theme='dark']) .hero__shade {
-      /* lighter on phones/tablets so the background video stays visible behind the copy */
-      background: linear-gradient(0deg, var(--paper) 3%, color-mix(in srgb, var(--paper) 66%, transparent) 34%, color-mix(in srgb, var(--paper) 50%, transparent) 70%, color-mix(in srgb, var(--paper) 20%, transparent) 100%);
+    .hero__shade {
+      background:
+        linear-gradient(180deg, rgba(8, 12, 20, 0.35) 0%, rgba(8, 12, 20, 0.62) 40%, rgba(8, 12, 20, 0.72) 85%),
+        linear-gradient(0deg, var(--paper) 0%, transparent 10%);
     }
+  }
+  /* hero copy always uses light-on-dark colours (same in light and dark theme) */
+  .hero__copy,
+  .hero__scroll {
+    --heading: #f7f3ea;
+    --text: #e6e9ef;
+    --text-2: #c3cad6;
+    --surface: #101826;
+    --line: rgba(255, 255, 255, 0.14);
+    --line-strong: rgba(255, 255, 255, 0.32);
+    --gold-text: #e2bb6c;
+    --inverse: #f7f3ea;
+    --inverse-fg: #0b1426;
+    --accent-grad: var(--gold-bright-grad);
+  }
+  .hero__title,
+  .hero__support {
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
   }
   /* ---------- Layout ---------- */
   .hero__inner {

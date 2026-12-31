@@ -841,25 +841,6 @@ const sparks = [6, 14, 23, 31, 42, 50, 58, 67, 76, 84, 93];
     font-size: 0.875rem;
     color: var(--footer-fg-2);
   }
-  /* keep the back-to-top button clear of the floating cookie button (bottom-right) */
-  .footer-bottom {
-    padding-right: calc(4.5rem + env(safe-area-inset-right));
-  }
-  @media (max-width: 599px) {
-    .footer-bottom {
-      padding-right: 0;
-    }
-    .footer-bottom__links {
-      gap: 1.1rem !important;
-      white-space: nowrap;
-    }
-  }
-  /* phones: keep the links clear of the floating share button (bottom-left) */
-  @media (max-width: 767px) {
-    .footer-bottom__links {
-      padding-left: calc(4.25rem + env(safe-area-inset-left)) !important;
-    }
-  }
   .footer-bottom__links {
     display: flex;
     gap: 1.5rem;
@@ -869,6 +850,39 @@ const sparks = [6, 14, 23, 31, 42, 50, 58, 67, 76, 84, 93];
   }
   .footer-bottom > p {
     margin-right: auto;
+  }
+  /* desktop: keep the row clear of the floating share (left) and cookie (right) buttons */
+  @media (min-width: 1024px) {
+    .footer-bottom {
+      padding-left: calc(4.5rem + env(safe-area-inset-left));
+      padding-right: calc(4.5rem + env(safe-area-inset-right));
+    }
+  }
+  /* phones and tablets: everything centred and stacked — copyright, links, back to top.
+     The floating share (left) and cookie (right) buttons sit either side of the centred button. */
+  @media (max-width: 1023px) {
+    .footer-bottom {
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      gap: 0.9rem;
+      padding-bottom: calc(1.1rem + env(safe-area-inset-bottom));
+    }
+    .footer-bottom > p,
+    .footer-bottom__links {
+      margin-inline: auto;
+    }
+    .footer-bottom__links {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem 1.25rem;
+      white-space: nowrap;
+    }
+    .footer-bottom .totop {
+      margin: 0.35rem auto 0;
+      width: 48px;
+      height: 48px;
+    }
   }
   .footer-bottom .tlink {
     font-weight: 500;

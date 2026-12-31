@@ -2,8 +2,8 @@
  * Leadership / team page content.
  *
  * The founder entry uses facts already published on the site.
- * The 16 team entries are PLACEHOLDER CONTENT (sample names and roles): replace each
- * `name`, `role` and `photo` with the real person's details before launch.
+ * Team: real names and roles from "details of Brahmani Teams.xlsx" (Dec 2026).
+ * Add a `photo` for each person when available.
  *  - photo: path to a portrait photo (4:5) in public/media/leadership/, e.g.
  *           '/media/leadership/rakesh-patel.jpg'. While null, a drawn illustration is shown.
  */
@@ -63,22 +63,19 @@ export const directors = [
 ];
 
 export const team: Member[] = [
-  { name: 'Rakesh Patel', role: 'Managing Director', team: 'Leadership', photo: null, hue: 38 },
-  { name: 'Hetal Patel', role: 'Director, Projects', team: 'Leadership', photo: null, hue: 210 },
-  { name: 'Nirav Shah', role: 'Head of Engineering', team: 'Technical', photo: null, hue: 160 },
-  { name: 'Jignesh Prajapati', role: 'Head of Site Operations', team: 'Site', photo: null, hue: 12 },
-  { name: 'Bhavna Desai', role: 'Head of Administration & Accounts', team: 'Administration', photo: null, hue: 270 },
-  { name: 'Kunal Mehta', role: 'Quality & Safety Lead', team: 'Technical', photo: null, hue: 95 },
-  { name: 'Dhaval Chaudhary', role: 'Senior Project Manager', team: 'Site', photo: null, hue: 28 },
-  { name: 'Priya Trivedi', role: 'Design Coordination Architect', team: 'Technical', photo: null, hue: 330 },
-  { name: 'Ankit Joshi', role: 'Structural Engineer', team: 'Technical', photo: null, hue: 195 },
-  { name: 'Mehul Thakkar', role: 'Quantity Surveyor & Billing Engineer', team: 'Technical', photo: null, hue: 50 },
-  { name: 'Sanjay Rathod', role: 'Senior Site Engineer', team: 'Site', photo: null, hue: 140 },
-  { name: 'Pooja Parmar', role: 'Procurement Manager', team: 'Administration', photo: null, hue: 300 },
-  { name: 'Vipul Solanki', role: 'MEP Coordinator', team: 'Technical', photo: null, hue: 225 },
-  { name: 'Ritu Vyas', role: 'HR & Administration Manager', team: 'Administration', photo: null, hue: 350 },
-  { name: 'Harshad Bhatt', role: 'Liaison & Approvals Manager', team: 'Administration', photo: null, hue: 70 },
-  { name: 'Komal Pandya', role: 'Client Relations Executive', team: 'Leadership', photo: null, hue: 180 },
+  { name: 'Harshil Baraiya', role: 'Accountant', team: 'Administration', photo: null, hue: 38 },
+  { name: 'Harshil More', role: 'Accountant', team: 'Administration', photo: null, hue: 210 },
+  { name: 'Parth Patel', role: 'Engineer', team: 'Technical', photo: null, hue: 160 },
+  { name: 'Vivek Kapadiya', role: 'Engineer', team: 'Technical', photo: null, hue: 12 },
+  { name: 'Jitendra Ranpariya', role: 'Supervisor', team: 'Site', photo: null, hue: 270 },
+  { name: 'Sankrt Bavisa', role: 'Supervisor', team: 'Site', photo: null, hue: 95 },
+  { name: 'Ilesh Thakor', role: 'Supervisor', team: 'Site', photo: null, hue: 28 },
+  { name: 'Jerambhai Munjpara', role: 'Supervisor', team: 'Site', photo: null, hue: 330 },
+  { name: 'Jayeshbhai Vadaliya', role: 'Supervisor', team: 'Site', photo: null, hue: 195 },
+  { name: 'Satishbhai Katara', role: 'Engineer', team: 'Technical', photo: null, hue: 50 },
+  { name: 'Dhruv Talpada', role: 'Supervisor', team: 'Site', photo: null, hue: 140 },
+  { name: 'Uday Girase', role: 'Safety Engineer', team: 'Technical', photo: null, hue: 300 },
+  { name: 'Yash Aandani', role: 'Digital & Web Co-ordinator', team: 'Administration', photo: null, hue: 225 },
 ];
 
 /** what the teams cover, shown as six groups of five */
