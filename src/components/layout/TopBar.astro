@@ -1,0 +1,163 @@
+---
+import { site } from '../../data/site';
+import Icon from '../ui/Icon.astro';
+---
+<div class="topbar on-dark">
+  <div class="container topbar__inner">
+    <ul class="topbar__contact" role="list">
+      {
+        site.phones.map((p) => (
+          <li>
+            <a class="topbar__link" href={p.href}>
+              <Icon name="phone" size={15} />
+              <span class="topbar__label">{p.display}</span>
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a class="topbar__link" href={`mailto:${site.email}`}>
+          <Icon name="mail" size={15} />
+          <span class="topbar__label">{site.email}</span>
+        </a>
+      </li>
+    </ul>
+    <ul class="topbar__social" role="list">
+      {
+        site.social.map((s) => (
+          <li>
+            <a class="topbar__icon" href={s.href} target="_blank" rel="noopener" aria-label={`${site.name} on ${s.label} (opens in a new tab)`}>
+              <Icon name={s.icon} size={17} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <!-- Compact bar for small screens -->
+    <div class="topbar__compact">
+      <a class="topbar__pill" href={site.phones[0].href}><Icon name="phone" size={15} /> Call</a>
+      <a class="topbar__pill" href={`mailto:${site.email}`}><Icon name="mail" size={15} /> Email</a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .topbar {
+    background: var(--steel);
+    font-size: 0.8125rem;
+    color: var(--text-on-dark-2);
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .topbar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--topbar-h);
+    gap: 1rem;
+  }
+  .topbar__contact,
+  .topbar__social {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    padding: 0;
+  }
+  .topbar__contact li + li {
+    border-left: 1px solid var(--line-dark);
+    margin-left: 1.1rem;
+    padding-left: 1.1rem;
+  }
+  .topbar__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.4rem;
+    color: var(--text-on-dark);
+    transition: color var(--t-fast);
+  }
+  .topbar__link :global(svg) {
+    color: var(--gold);
+    transition: transform var(--t-med) var(--ease-out);
+  }
+  .topbar__label {
+    background-image: linear-gradient(var(--gold), var(--gold));
+    background-size: 0% 1px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    padding-bottom: 1px;
+    transition: background-size var(--t-med) var(--ease-out);
+  }
+  .topbar__link:hover .topbar__label,
+  .topbar__link:focus-visible .topbar__label {
+    background-size: 100% 1px;
+  }
+  .topbar__link:hover :global(svg) {
+    transform: translateY(-1px) rotate(-8deg);
+  }
+  .topbar__social {
+    gap: 0.25rem;
+  }
+  .topbar__icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: var(--text-on-dark-2);
+    transition: color var(--t-fast), background-color var(--t-fast), transform var(--t-med) var(--ease-out);
+  }
+  .topbar__icon:hover,
+  .topbar__icon:focus-visible {
+    color: var(--gold-light);
+    background: rgba(255, 255, 255, 0.06);
+    transform: translateY(-1px);
+  }
+  .topbar__compact {
+    display: none;
+  }
+
+  @media (max-width: 1023px) and (min-width: 900px) {
+    .topbar__contact li + li {
+      margin-left: 0.75rem;
+      padding-left: 0.75rem;
+    }
+    .topbar {
+      font-size: 0.76rem;
+    }
+  }
+  @media (max-width: 899px) {
+    .topbar__contact,
+    .topbar__social {
+      display: none;
+    }
+    .topbar__inner {
+      padding-inline: 0;
+      min-height: 0;
+    }
+    .topbar__compact {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+    }
+    .topbar__pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 40px;
+      color: var(--text-on-dark);
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+    .topbar__pill + .topbar__pill {
+      border-left: 1px solid var(--line-dark);
+    }
+    .topbar__pill :global(svg) {
+      color: var(--gold);
+    }
+    .topbar__pill:active {
+      background: rgba(255, 255, 255, 0.06);
+    }
+  }
+</style>

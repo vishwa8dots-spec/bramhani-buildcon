@@ -1,0 +1,262 @@
+---
+/**
+ * Custom cursor for fine pointers: a gold dot, a lagging glass ring and a soft trail.
+ * The ring grows over links and buttons, turns into a labelled lens over project
+ * cards ("View"), articles ("Read"), videos ("Play") and gallery images ("Zoom"),
+ * shrinks to an I-beam over text fields and sends out a ripple on click.
+ * Any element can set its own label with data-cursor="…".
+ * Not shown on touch screens or with reduced motion; the native cursor stays usable.
+ */
+---
+<div class="cur" aria-hidden="true" data-cursor-root>
+  <span class="cur__trail" data-cur-trail></span>
+  <span class="cur__ring" data-cur-ring><span class="cur__label" data-cur-label></span></span>
+  <span class="cur__dot" data-cur-dot></span>
+</div>
+
+<style>
+  .cur {
+    display: none;
+  }
+  :global(html.has-cursor) .cur {
+    display: block;
+  }
+  .cur > span {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 2147483000;
+    pointer-events: none;
+    border-radius: 50%;
+    will-change: transform;
+  }
+  .cur__dot {
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    background: var(--gold);
+    box-shadow: 0 0 12px var(--glow);
+    transition: width 250ms var(--ease-out), height 250ms var(--ease-out), margin 250ms var(--ease-out), border-radius 250ms, opacity 250ms;
+  }
+  .cur__ring {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+    border: 1.5px solid color-mix(in srgb, var(--gold) 70%, transparent);
+    transition:
+      width 400ms var(--ease-spring),
+      height 400ms var(--ease-spring),
+      margin 400ms var(--ease-spring),
+      background 300ms,
+      border-color 300ms,
+      opacity 300ms;
+  }
+  .cur__trail {
+    width: 140px;
+    height: 140px;
+    margin: -70px 0 0 -70px;
+    background: radial-gradient(circle, color-mix(in srgb, var(--gold) 16%, transparent), transparent 60%);
+    opacity: 0.7;
+    transition: opacity 300ms;
+  }
+  .cur__label {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #14181f;
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 250ms, transform 350ms var(--ease-spring);
+  }
+
+  /* over links and buttons */
+  :global(html.cur-link) .cur__ring {
+    width: 58px;
+    height: 58px;
+    margin: -29px 0 0 -29px;
+    background: transparent;
+    border-color: var(--gold);
+  }
+  /* header menu: no lens or glow over the links, only the gold dot */
+  :global(html.cur-nav) .cur__ring,
+  :global(html.cur-nav) .cur__trail {
+    opacity: 0;
+  }
+  :global(html.cur-nav) .cur__dot {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+  }
+  :global(html.cur-link) .cur__dot {
+    width: 4px;
+    height: 4px;
+    margin: -2px 0 0 -2px;
+  }
+  /* labelled lens */
+  :global(html.cur-label) .cur__ring {
+    width: 84px;
+    height: 84px;
+    margin: -42px 0 0 -42px;
+    background: color-mix(in srgb, var(--gold) 88%, transparent);
+    border-color: transparent;
+    box-shadow: 0 12px 30px -10px var(--glow);
+  }
+  :global(html.cur-label) .cur__label {
+    opacity: 1;
+    transform: none;
+  }
+  :global(html.cur-label) .cur__dot,
+  :global(html.cur-label) .cur__trail {
+    opacity: 0;
+  }
+  /* text fields: thin I-beam */
+  :global(html.cur-text) .cur__dot {
+    width: 2px;
+    height: 22px;
+    margin: -11px 0 0 -1px;
+    border-radius: 2px;
+  }
+  :global(html.cur-text) .cur__ring {
+    opacity: 0;
+  }
+  /* pressed */
+  :global(html.cur-down) .cur__ring {
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+  }
+  :global(html.cur-out) .cur > span {
+    opacity: 0;
+  }
+  .cur :global(.cur__ripple) {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 2147483000;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    pointer-events: none;
+    animation: cur-ripple 600ms var(--ease-out) forwards;
+  }
+  @keyframes cur-ripple {
+    to { transform: translate(var(--x), var(--y)) scale(4.5); opacity: 0; }
+  }
+</style>
+
+<script>
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const root = document.querySelector<HTMLElement>('[data-cursor-root]');
+
+  if (root && fine.matches && !reduce.matches) {
+    const html = document.documentElement;
+    const dot = root.querySelector<HTMLElement>('[data-cur-dot]')!;
+    const ring = root.querySelector<HTMLElement>('[data-cur-ring]')!;
+    const trail = root.querySelector<HTMLElement>('[data-cur-trail]')!;
+    const label = root.querySelector<HTMLElement>('[data-cur-label]')!;
+    html.classList.add('has-cursor', 'cur-out');
+
+    const labels: [string, string][] = [
+      ['[data-cursor]', ''],
+      ['.pcard', 'View'],
+      ['.acard', 'Read'],
+      ['.video-trigger, [data-video-trigger]', 'Play'],
+      ['.gallery__btn', 'Zoom'],
+    ];
+    const LINK = 'a, button, [role="button"], label, summary, select, .btn';
+    const TEXT = 'input:not([type="radio"]):not([type="checkbox"]):not([type="submit"]), textarea, [contenteditable="true"]';
+
+    let mx = -100,
+      my = -100,
+      rx = mx,
+      ry = my,
+      tx = mx,
+      ty = my,
+      shown = false;
+
+    const setMode = (target: Element | null) => {
+      let text = '';
+      let mode = '';
+      if (target) {
+        if (target.closest(TEXT)) mode = 'text';
+        else {
+          for (const [sel, txt] of labels) {
+            const el = target.closest<HTMLElement>(sel);
+            if (el) {
+              text = el.dataset.cursor || txt;
+              mode = 'label';
+              break;
+            }
+          }
+          if (!mode && target.closest(LINK)) mode = 'link';
+        }
+      }
+      html.classList.toggle('cur-text', mode === 'text');
+      html.classList.toggle('cur-link', mode === 'link');
+      html.classList.toggle('cur-label', mode === 'label');
+      html.classList.toggle('cur-nav', Boolean(target?.closest('.site-header, .dropdown')));
+      if (text) label.textContent = text;
+    };
+
+    document.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse') return;
+        mx = e.clientX;
+        my = e.clientY;
+        if (!shown) {
+          shown = true;
+          rx = tx = mx;
+          ry = ty = my;
+          html.classList.remove('cur-out');
+        }
+        dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+      },
+      { passive: true },
+    );
+    document.addEventListener('pointerover', (e) => setMode(e.target as Element), { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => {
+      shown = false;
+      html.classList.add('cur-out');
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      html.classList.add('cur-down');
+      const r = document.createElement('span');
+      r.className = 'cur__ripple';
+      r.style.setProperty('--x', `${e.clientX}px`);
+      r.style.setProperty('--y', `${e.clientY}px`);
+      r.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      root.appendChild(r);
+      r.addEventListener('animationend', () => r.remove());
+    });
+    document.addEventListener('pointerup', () => html.classList.remove('cur-down'));
+
+    // the ring and the trail follow with different lag; the ring stretches with speed
+    const tick = () => {
+      const dx = mx - rx;
+      const dy = my - ry;
+      rx += dx * 0.2;
+      ry += dy * 0.2;
+      tx += (mx - tx) * 0.08;
+      ty += (my - ty) * 0.08;
+      const speed = Math.min(Math.hypot(dx, dy) / 60, 0.35);
+      const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+      const labelled = html.classList.contains('cur-label');
+      ring.style.transform = labelled
+        ? `translate3d(${rx}px, ${ry}px, 0)`
+        : `translate3d(${rx}px, ${ry}px, 0) rotate(${angle}deg) scale(${1 + speed}, ${1 - speed * 0.6})`;
+      label.style.transform = '';
+      trail.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+</script>

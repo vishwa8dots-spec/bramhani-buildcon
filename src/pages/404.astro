@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import Icon from '../components/ui/Icon.astro';
+import { site } from '../data/site';
+
+const links = [
+  { label: 'Services', desc: 'Six construction & turnkey services', href: '/services/', icon: 'plan' },
+  { label: 'Projects', desc: 'Residential, commercial & public buildings', href: '/projects/', icon: 'office' },
+  { label: 'Leadership', desc: 'Founder & senior management team', href: '/leadership/', icon: 'columns' },
+  { label: 'Contact Us', desc: 'Talk directly to our Ahmedabad team', href: '/contact-us/', icon: 'phone' },
+];
+---
+<BaseLayout title="Page Not Found | Brahmani Buildcon" description="The page you were looking for could not be found." noindex>
+  <section class="nf blueprint on-dark">
+    <div class="container nf__grid">
+      <div class="nf__inner">
+        <svg class="nf__drawing" viewBox="0 0 240 150" fill="none" aria-hidden="true">
+          <line x1="10" y1="135" x2="230" y2="135" stroke="#b5893b" stroke-width="2" />
+          <line x1="50" y1="135" x2="50" y2="45" stroke="#c9d4e0" stroke-width="2" />
+          <line x1="120" y1="135" x2="120" y2="45" stroke="#c9d4e0" stroke-width="2" />
+          <line x1="190" y1="135" x2="190" y2="80" stroke="#c9d4e0" stroke-width="2" stroke-dasharray="4 5" />
+          <line x1="40" y1="45" x2="130" y2="45" stroke="#e6ebf1" stroke-width="3" />
+          <line x1="40" y1="90" x2="200" y2="90" stroke="#e6ebf1" stroke-width="3" stroke-dasharray="8 6" />
+        </svg>
+        <p class="eyebrow">Error 404</p>
+        <h1>This Page Isn’t Built Yet</h1>
+        <p class="lead">The page may have moved when we rebuilt our website. These links will get you back on track.</p>
+        <div class="btn-row btn-row--stack">
+          <Button href="/" variant="primary" arrow>Back to Home</Button>
+          <Button href="/projects/" variant="glass">Browse Projects</Button>
+        </div>
+        <p class="nf__call">Or call <a href={site.phones[0].href}>{site.phones[0].display}</a></p>
+      </div>
+
+      <ul class="nf__cards" role="list">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} class="nf__card">
+                <span class="nf__ico" aria-hidden="true"><Icon name={l.icon} size={20} /></span>
+                <div>
+                  <strong>{l.label}</strong>
+                  <small>{l.desc}</small>
+                </div>
+                <Icon name="arrow" size={16} class="nf__go" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: center;
+    padding-block: clamp(3rem, 5vw, 5rem);
+  }
+  @media (min-width: 1024px) {
+    .nf__grid {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 4rem;
+    }
+  }
+  .nf__inner {
+    display: grid;
+    gap: 1.2rem;
+    justify-items: start;
+  }
+  .nf__drawing {
+    width: min(260px, 70vw);
+    height: auto;
+    margin-bottom: 0.5rem;
+  }
+  .nf h1 {
+    color: #fff;
+    max-width: 14ch;
+  }
+  .nf__call {
+    color: var(--text-on-dark-2);
+  }
+  .nf__cards {
+    display: grid;
+    gap: 0.85rem;
+  }
+  .nf__card {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-xl);
+    background: rgba(16, 24, 38, 0.72);
+    border: 1px solid var(--line-dark);
+    color: #fff;
+    transition: transform 300ms var(--ease-out), border-color 250ms;
+  }
+  .nf__card:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold);
+  }
+  .nf__ico {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--gold) 18%, transparent);
+    color: var(--gold-light);
+  }
+  .nf__card strong {
+    display: block;
+    font-family: var(--font-display);
+  }
+  .nf__card small {
+    color: var(--text-on-dark-2);
+    font-size: 0.85rem;
+  }
+  .nf__card :global(.nf__go) {
+    margin-left: auto;
+    color: var(--gold-light);
+  }
+</style>

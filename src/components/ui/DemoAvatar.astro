@@ -1,0 +1,96 @@
+---
+/**
+ * Portrait slot for the Leadership page. Shows the real photo when one is set;
+ * otherwise a drawn demo illustration (never a fake photograph) with a "Demo image" label.
+ */
+interface Props {
+  photo?: string | null;
+  alt: string;
+  hue?: number;
+  hat?: boolean;
+  label?: boolean;
+  class?: string;
+}
+const { photo, alt, hue = 38, hat = true, label = true, class: className } = Astro.props;
+const id = `av${Math.abs(hue * 7919 + alt.length * 131) % 100000}`;
+---
+<div class:list={['avatar', className]}>
+  {
+    photo ? (
+      <img src={photo} alt={alt} loading="lazy" decoding="async" width="600" height="600" />
+    ) : (
+      <>
+        <svg viewBox="0 0 300 300" role="img" aria-label={`Demo illustration for ${alt}`} preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color={`hsl(${hue} 45% 82%)`} />
+              <stop offset="1" stop-color={`hsl(${hue} 35% 62%)`} />
+            </linearGradient>
+            <linearGradient id={`${id}-body`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color={`hsl(${hue} 22% 30%)`} />
+              <stop offset="1" stop-color={`hsl(${hue} 25% 18%)`} />
+            </linearGradient>
+            <pattern id={`${id}-grid`} width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M20 0H0V20" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect width="300" height="300" fill={`url(#${id}-bg)`} />
+          <rect width="300" height="300" fill={`url(#${id}-grid)`} />
+          <g class="avatar__fig">
+            <path d="M40 300c6-62 48-96 110-96s104 34 110 96Z" fill={`url(#${id}-body)`} />
+            <path d="M128 204h44l-22 40Z" fill="#f4efe6" opacity=".9" />
+            <rect x="132" y="166" width="36" height="44" rx="14" fill="#c99a76" />
+            <ellipse cx="150" cy="138" rx="44" ry="50" fill="#d7aa86" />
+            {hat ? (
+              <g>
+                <path d="M100 124c0-34 22-58 50-58s50 24 50 58Z" fill="#e2b040" />
+                <rect x="92" y="118" width="116" height="12" rx="6" fill="#c8962b" />
+                <rect x="145" y="64" width="10" height="56" rx="5" fill="#f0c65c" />
+              </g>
+            ) : (
+              <path d="M106 126c-4-40 18-64 46-64 30 0 48 22 44 62-8-18-24-26-44-26s-38 10-46 28Z" fill="#2c241d" />
+            )}
+          </g>
+        </svg>
+        {label && <span class="avatar__tag">Demo image</span>}
+      </>
+    )
+  }
+</div>
+
+<style>
+  .avatar {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1;
+    background: var(--surface-2);
+  }
+  .avatar img,
+  .avatar svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .avatar__fig {
+    transform-origin: 150px 300px;
+    transition: transform 700ms var(--ease-out);
+  }
+  :global(.avatar-host:hover) .avatar__fig {
+    transform: scale(1.05) translateY(-4px);
+  }
+  .avatar__tag {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+</style>

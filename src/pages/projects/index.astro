@@ -1,0 +1,178 @@
+---
+import Faq from '../../components/ui/Faq.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/layout/PageHero.astro';
+import ProjectFilter from '../../components/projects/ProjectFilter';
+import Icon from '../../components/ui/Icon.astro';
+import { categories, projects, projectsIn } from '../../data/projects';
+import { toCard } from '../../lib/cards';
+
+const cards = projects.map(toCard);
+const options = categories.map((c) => ({ value: c.slug, label: c.label }));
+const iconFor: Record<string, string> = {
+  residential: 'home',
+  commercial: 'office',
+  'hostel-pg': 'bed',
+  government: 'columns',
+};
+const catCards = categories.map((c) => ({
+  ...c,
+  count: projectsIn(c.slug).length,
+  icon: iconFor[c.slug] ?? 'bricks',
+}));
+
+const listLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Brahmani Buildcon projects',
+  hasPart: projects.map((p) => ({ '@type': 'CreativeWork', name: p.name, url: new URL(`/projects/${p.slug}/`, Astro.site).href })),
+};
+---
+<BaseLayout
+  title="Construction Projects in Ahmedabad & Gujarat | Brahmani Buildcon"
+  description={`Browse ${projects.length} residential, commercial and government construction projects by Brahmani Buildcon across Ahmedabad and Gujarat.`}
+  jsonLd={[listLd]}
+>
+  <PageHero
+    eyebrow="Portfolio"
+    title="Construction Projects Across Gujarat"
+    lead="Residential towers, commercial complexes and public buildings from across Gujarat. Filter by category, or open a project for more detail."
+    crumbs={[{ label: 'Projects' }]}
+    watermark="Portfolio"
+  >
+    <div slot="aside" class="phero-panel">
+      <div class="phero-panel__top">
+        <span>Published portfolio</span>
+        <span>{projects.length} Projects</span>
+      </div>
+      <dl class="phero-panel__grid">
+        {
+          catCards.map((c) => (
+            <div class="phero-panel__stat">
+              <dt>{c.label}</dt>
+              <dd>{String(c.count).padStart(2, '0')}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="phero-panel__foot">
+        <span>Photographs &amp; developer renders clearly labelled.</span>
+      </p>
+    </div>
+  </PageHero>
+
+  <!-- Category quick links -->
+  <section class="section section--tight proj-cats" aria-label="Project categories">
+    <div class="container">
+      <ul class="pcat-grid" role="list" data-reveal-group>
+        {
+          catCards.map((c) => (
+            <li data-reveal-item>
+              <a href={c.href} class="pcat-card" data-spotlight>
+                <span class="pcat-card__ico" aria-hidden="true"><Icon name={c.icon} size={20} /></span>
+                <div class="pcat-card__body">
+                  <span class="pcat-card__count">{c.count} {c.count === 1 ? 'project' : 'projects'}</span>
+                  <h2 class="pcat-card__title">{c.label}</h2>
+                </div>
+                <span class="pcat-card__go" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tight section--concrete">
+    <div class="container">
+      <div class="proj-head">
+        <p class="eyebrow" data-reveal="text">Interactive catalogue</p>
+        <h2 class="proj-h2" data-reveal="heading">Browse Residential, Commercial &amp; Government Projects</h2>
+      </div>
+      <ProjectFilter client:load projects={cards} options={options} />
+      <p class="proj-note small muted">
+        Images marked “Design render” are developers’ architectural renders of the project; “Architectural model” marks a photograph of a scale
+        model. All other images are photographs.
+      </p>
+    </div>
+  </section>
+  <Faq page="projects" />
+
+</BaseLayout>
+
+<style>
+  .proj-cats {
+    padding-bottom: clamp(1.5rem, 2.5vw, 2.5rem);
+  }
+  .pcat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 0.9rem;
+  }
+  .pcat-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    transition: transform 350ms var(--ease-out), border-color 250ms, box-shadow 350ms;
+  }
+  .pcat-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold);
+    box-shadow: var(--shadow-lg);
+  }
+  .pcat-card__ico {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--inverse);
+    color: var(--gold);
+  }
+  .pcat-card__body {
+    min-width: 0;
+  }
+  .pcat-card__count {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .pcat-card__title {
+    font-size: 1.05rem;
+    line-height: 1.2;
+    margin-top: 0.15rem;
+  }
+  .pcat-card__go {
+    margin-left: auto;
+    color: var(--text-2);
+    transition: transform 300ms var(--ease-out), color 250ms;
+  }
+  .pcat-card:hover .pcat-card__go {
+    transform: translateX(4px);
+    color: var(--gold-text);
+  }
+  .proj-head {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .proj-head .proj-h2 {
+    margin-bottom: 0;
+  }
+  .proj-note {
+    margin-top: clamp(1.75rem, 3vw, 2.75rem);
+    max-width: 70ch;
+  }
+</style>

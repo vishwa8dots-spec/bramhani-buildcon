@@ -1,0 +1,238 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/layout/PageHero.astro';
+import Icon from '../../components/ui/Icon.astro';
+
+/** /blogs/, /blogs/2/, … — same URLs as the previous website (6 articles per page). */
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = (await getCollection('insights', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  return paginate(posts, { pageSize: 6 });
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: Page<CollectionEntry<'insights'>>;
+}
+const { page } = Astro.props;
+const fmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+const readMins = (body?: string) => {
+  const words = (body ?? '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 220));
+};
+const title = page.currentPage === 1 ? 'Construction Blogs & Articles | Brahmani Buildcon' : `Construction Blogs — Page ${page.currentPage} | Brahmani Buildcon`;
+const pages = Array.from({ length: page.lastPage }, (_, i) => i + 1);
+const pageHref = (n: number) => (n === 1 ? '/blogs/' : `/blogs/${n}/`);
+const [featured, ...rest] = page.currentPage === 1 ? page.data : [null, ...page.data];
+---
+<BaseLayout
+  title={title}
+  description="Articles on construction in Ahmedabad and Gujarat: approvals, costs, contracts, quality control, commercial and residential projects."
+  section="Blogs"
+>
+  <Fragment slot="head">
+    {page.url.prev && <link rel="prev" href={new URL(page.url.prev.endsWith('/') ? page.url.prev : `${page.url.prev}/`, Astro.site).href} />}
+    {page.url.next && <link rel="next" href={new URL(page.url.next.endsWith('/') ? page.url.next : `${page.url.next}/`, Astro.site).href} />}
+  </Fragment>
+  <PageHero
+    eyebrow="Blogs"
+    title="Construction Blogs & Guides"
+    lead="Practical articles for developers, business owners and homeowners planning a building in Ahmedabad and Gujarat."
+    crumbs={page.currentPage === 1 ? [{ label: 'Blogs' }] : [{ label: 'Blogs', href: '/blogs/' }, { label: `Page ${page.currentPage}` }]}
+    watermark="Blogs"
+  >
+    <div slot="aside" class="phero-panel">
+      <div class="phero-panel__top">
+        <span>Knowledge base</span>
+        <span>Page {page.currentPage} of {page.lastPage}</span>
+      </div>
+      <dl class="phero-panel__grid">
+        <div class="phero-panel__stat">
+          <dt>Published guides</dt>
+          <dd>{page.total}</dd>
+        </div>
+        <div class="phero-panel__stat">
+          <dt>Topics covered</dt>
+          <dd>Costs &amp; RERA</dd>
+        </div>
+        <div class="phero-panel__stat">
+          <dt>Region focus</dt>
+          <dd>Gujarat</dd>
+        </div>
+        <div class="phero-panel__stat">
+          <dt>Written for</dt>
+          <dd>Owners</dd>
+        </div>
+      </dl>
+    </div>
+  </PageHero>
+
+  <section class="section section--tight section--concrete">
+    <div class="container blogs-wrap">
+      {
+        featured && (
+          <article class="acard acard--featured" data-reveal="text">
+            {featured.data.cover ? (
+              <div class="media acard__media">
+                <img
+                  src={featured.data.cover.src}
+                  width={featured.data.cover.width}
+                  height={featured.data.cover.height}
+                  alt={featured.data.cover.alt ?? ''}
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </div>
+            ) : (
+              <div class="media acard__media blueprint" />
+            )}
+            <div class="acard__body">
+              <div class="acard__meta">
+                <span class="acard__pill">Latest guide</span>
+                <span class="acard__date">
+                  <time datetime={featured.data.pubDate.toISOString()}>{fmt.format(featured.data.pubDate)}</time>
+                </span>
+                <span class="acard__mins">{readMins(featured.body)} min read</span>
+              </div>
+              <h2 class="acard__title acard__title--lg">
+                <a href={`/${featured.id}/`}>{featured.data.title}</a>
+              </h2>
+              <p class="acard__excerpt">{featured.data.description}</p>
+              <span class="acard__more" aria-hidden="true">
+                Read article <Icon name="arrow" size={16} />
+              </span>
+            </div>
+          </article>
+        )
+      }
+
+      <ul class="card-grid" role="list" data-reveal-group>
+        {
+          rest.map((post) => (
+            <li data-reveal-item>
+              <article class="acard">
+                {post.data.cover ? (
+                  <div class="media acard__media">
+                    <img src={post.data.cover.src} width={post.data.cover.width} height={post.data.cover.height} alt="" loading="lazy" decoding="async" />
+                  </div>
+                ) : (
+                  <div class="media acard__media blueprint" />
+                )}
+                <div class="acard__body">
+                  <div class="acard__meta">
+                    <span class="acard__date">
+                      <time datetime={post.data.pubDate.toISOString()}>{fmt.format(post.data.pubDate)}</time>
+                    </span>
+                    <span class="acard__mins">{readMins(post.body)} min read</span>
+                  </div>
+                  <h2 class="acard__title">
+                    <a href={`/${post.id}/`}>{post.data.title}</a>
+                  </h2>
+                  <p class="acard__excerpt">{post.data.description}</p>
+                  <span class="acard__more" aria-hidden="true">
+                    Read article <Icon name="arrow" size={15} />
+                  </span>
+                </div>
+              </article>
+            </li>
+          ))
+        }
+      </ul>
+
+      {
+        page.lastPage > 1 && (
+          <nav aria-label="Article pages">
+            <ul class="pager" role="list">
+              {page.url.prev && (
+                <li>
+                  <a href={pageHref(page.currentPage - 1)} aria-label="Previous page">
+                    ←
+                  </a>
+                </li>
+              )}
+              {pages.map((n) => (
+                <li>
+                  {n === page.currentPage ? (
+                    <span aria-current="page">{n}</span>
+                  ) : (
+                    <a href={pageHref(n)} aria-label={`Page ${n}`}>
+                      {n}
+                    </a>
+                  )}
+                </li>
+              ))}
+              {page.url.next && (
+                <li>
+                  <a href={pageHref(page.currentPage + 1)} aria-label="Next page">
+                    →
+                  </a>
+                </li>
+              )}
+            </ul>
+          </nav>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .blogs-wrap {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .acard__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.85rem;
+  }
+  .acard__pill {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--gold);
+    color: #14181f;
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .acard__mins {
+    font-size: 0.78rem;
+    color: var(--text-2);
+  }
+  .acard__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--gold-text);
+  }
+  .acard--featured {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 900px) {
+    .acard--featured {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      align-items: stretch;
+    }
+    .acard--featured .acard__media {
+      aspect-ratio: auto;
+      min-height: 320px;
+    }
+    .acard--featured .acard__body {
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+      gap: 0.9rem;
+    }
+  }
+  .acard__title--lg {
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.95rem);
+    line-height: 1.2;
+  }
+</style>

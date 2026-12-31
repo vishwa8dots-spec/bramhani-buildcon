@@ -1,0 +1,619 @@
+---
+/**
+ * Our Journey: the company story told as a vertical construction sequence.
+ * A central spine (left on small screens) fills like a concrete pour as you scroll,
+ * (the travelling crane hook was removed on request) and each milestone's
+ * giant year fills with gold when it is reached. Every milestone has its own
+ * Lottie animation (lottie-web, loaded on approach, playing only while visible).
+ * Without JS or with reduced motion, all years show filled and nothing is hidden.
+ */
+import { journey } from '../../data/journey';
+import { site, experienceYears } from '../../data/site';
+import Button from '../ui/Button.astro';
+
+interface Props {
+  /** id prefix so the section can sit on more than one page */
+  id?: string;
+  /** show the closing call to action (off on the About page) */
+  cta?: boolean;
+}
+const { id = 'journey', cta = true } = Astro.props;
+const years = experienceYears;
+---
+<section class="journey" data-journey aria-labelledby={`${id}-title`}>
+  <div class="journey__bg gridlines" aria-hidden="true"></div>
+  <div class="container">
+    <header class="journey__head">
+      <p class="eyebrow" data-reveal="text">Our journey · {site.foundingYear} – Today</p>
+      <h2 id={`${id}-title`} data-reveal="heading">
+        Our Journey: <span class="accent">{years}+ Years</span> of Building Gujarat
+      </h2>
+      <p class="journey__lead" data-reveal="text">
+        From a single Ahmedabad site in {site.foundingYear} to medical colleges, courts and skyline towers. Every stage of our
+        growth was built the way we build: one solid floor at a time.
+      </p>
+      <div class="journey__span" aria-hidden="true" data-reveal="text">
+        <span class="journey__span-y">{site.foundingYear}</span>
+        <span class="journey__span-line"><span></span></span>
+        <span class="journey__span-y journey__span-y--now">Today</span>
+      </div>
+    </header>
+
+    <div class="vj" data-journey-list>
+      <span class="vj__spine" aria-hidden="true">
+        <span class="vj__fill"></span>
+      </span>
+
+      <ol class="vj__list" role="list">
+        {
+          journey.map((m, i) => (
+            <li class="vj__item" data-journey-item style={`--i:${i}`}>
+              <span class="vj__node" aria-hidden="true">
+                <span>{String(i + 1).padStart(2, '0')}</span>
+              </span>
+              <p class="vj__year" data-journey-year data-year={m.year}>
+                <span class="sr-only">Milestone {i + 1}: </span>
+                {m.year}
+              </p>
+              <article class="vj__card" data-journey-card>
+                <div class="vj__stage">
+                  <div class="vj__lottie" data-lottie={m.lottie} role="img" aria-label={`Animated illustration: ${m.phase.toLowerCase()}`} />
+                  <span class="vj__corner vj__corner--tl" aria-hidden="true" />
+                  <span class="vj__corner vj__corner--br" aria-hidden="true" />
+                  <span class="vj__phase">
+                    <span class="vj__phase-dot" aria-hidden="true" />
+                    Stage {String(i + 1).padStart(2, '0')} · {m.phase}
+                  </span>
+                </div>
+                <div class="vj__body">
+                  <h3 class="vj__title">{m.title}</h3>
+                  <p class="vj__text">{m.text}</p>
+                  <ul class="vj__tags" role="list">
+                    {m.tags.map((t) => <li>{t}</li>)}
+                  </ul>
+                </div>
+              </article>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    {
+      cta && (
+        <div class="journey__cta" data-reveal="text">
+          <p>
+            <strong>The next chapter could be your project.</strong> Talk to the team that has been building since {site.foundingYear}.
+          </p>
+          <div class="btn-row">
+            <Button href="/about-us/" variant="ghost">Read Our Story</Button>
+            <Button href="/contact-us/#enquiry" variant="primary" arrow>Start a Conversation</Button>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .journey {
+    --spine-x: 27px;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding-block: var(--section);
+    background: linear-gradient(180deg, var(--paper), var(--concrete) 14%, var(--concrete) 86%, var(--paper));
+  }
+  .journey__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.7;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 15%, #000 85%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 15%, #000 85%, transparent);
+  }
+
+  /* ---------- Head ---------- */
+  .journey__head {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 1rem;
+    max-width: 780px;
+    margin: 0 auto clamp(3rem, 2rem + 4vw, 5.5rem);
+  }
+  .journey__lead {
+    color: var(--text-2);
+    font-size: var(--fs-lead);
+    max-width: 60ch;
+  }
+  .journey__span {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 0.5rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+  .journey__span-y {
+    padding: 0.35rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--heading);
+    font-size: 0.95rem;
+  }
+  .journey__span-y--now {
+    background: var(--gold-grad);
+    background-size: 200% 100%;
+    color: #14181f;
+    border-color: transparent;
+    animation: accent-shine 5s linear infinite;
+  }
+  .journey__span-line {
+    position: relative;
+    width: clamp(80px, 18vw, 200px);
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 12px);
+    overflow: hidden;
+  }
+  .journey__span-line span {
+    position: absolute;
+    inset: 0;
+    width: 30%;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    animation: span-run 2.6s linear infinite;
+  }
+  @keyframes span-run {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(340%); }
+  }
+
+  /* ---------- Timeline ---------- */
+  .vj {
+    position: relative;
+    --p: 1;
+  }
+  .vj__spine {
+    position: absolute;
+    top: 27px;
+    bottom: 0;
+    left: var(--spine-x);
+    width: 4px;
+    translate: -50% 0;
+    border-radius: 4px;
+    background: repeating-linear-gradient(180deg, var(--line-strong) 0 10px, transparent 10px 18px);
+  }
+  .vj__fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, var(--gold), var(--gold-text));
+    box-shadow: 0 0 18px var(--glow);
+    transform-origin: top;
+    transform: scaleY(var(--p));
+  }
+  .vj__hook {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--p) * 100%);
+    translate: -50% -100%;
+    display: none;
+    z-index: 3;
+    filter: drop-shadow(0 6px 10px rgba(var(--shadow-rgb), 0.35));
+  }
+  .vj__hook svg {
+    display: block;
+    animation: hook-sway 3s ease-in-out infinite;
+    transform-origin: 50% 0;
+  }
+  @keyframes hook-sway {
+    50% { transform: rotate(6deg); }
+  }
+  .vj__hook-year {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    translate: -50% 0;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: var(--inverse);
+    color: var(--inverse-fg);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .journey.is-live .vj__hook {
+    display: block;
+  }
+
+  .vj__list {
+    display: grid;
+    gap: clamp(2rem, 1.5rem + 2.5vw, 3.75rem);
+    position: relative;
+  }
+  .vj__item {
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    grid-template-areas:
+      'node year'
+      '.    card';
+    column-gap: 1.1rem;
+    row-gap: 0.75rem;
+    align-items: center;
+  }
+  .vj__node {
+    grid-area: node;
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--line-strong);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--text-2);
+    box-shadow: 0 0 0 6px var(--concrete);
+    transition: background 500ms, color 500ms, border-color 500ms, transform 500ms var(--ease-spring);
+  }
+  .vj__item.is-on .vj__node,
+  .journey:not(.is-live) .vj__node {
+    background: var(--gold-grad);
+    background-size: 200% 100%;
+    border-color: transparent;
+    color: #14181f;
+  }
+  .vj__item.is-current .vj__node {
+    transform: scale(1.12);
+    animation: node-pulse 2s ease-out infinite;
+  }
+  @keyframes node-pulse {
+    0% { box-shadow: 0 0 0 6px var(--concrete), 0 0 0 6px var(--glow); }
+    100% { box-shadow: 0 0 0 6px var(--concrete), 0 0 0 22px transparent; }
+  }
+
+  /* The big year: outlined until reached, then poured full of gold */
+  .vj__year {
+    grid-area: year;
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(3.4rem, 1.8rem + 7vw, 8.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--gold) 75%, transparent);
+    background-image: linear-gradient(180deg, var(--accent-top), var(--gold) 45%, var(--gold-text));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 100% var(--fill, 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: background-size 1.4s var(--ease-in-out), filter 600ms, opacity 600ms;
+    font-variant-numeric: tabular-nums;
+  }
+  .journey.is-live .vj__item:not(.is-on) .vj__year {
+    --fill: 0%;
+    opacity: 0.7;
+  }
+  .vj__item.is-current .vj__year {
+    filter: drop-shadow(0 10px 30px var(--glow));
+  }
+
+  .vj__card {
+    grid-area: card;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+    transition: border-color 500ms, box-shadow 500ms;
+  }
+  .vj__item.is-current .vj__card {
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+    box-shadow: var(--shadow-lg), 0 0 0 4px color-mix(in srgb, var(--gold) 14%, transparent);
+  }
+  .vj__stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background:
+      radial-gradient(circle at 50% 120%, var(--glow), transparent 60%),
+      var(--surface-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .vj__stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
+    opacity: 0.8;
+  }
+  .vj__lottie {
+    position: absolute;
+    inset: 6% 6% 16%;
+  }
+  .vj__lottie :global(svg) {
+    width: 100% !important;
+    height: 100% !important;
+  }
+  .vj__corner {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--gold);
+  }
+  .vj__corner--tl {
+    top: 12px;
+    left: 12px;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  .vj__corner--br {
+    right: 12px;
+    bottom: 12px;
+    border-left: 0;
+    border-top: 0;
+  }
+  .vj__phase {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--heading);
+  }
+  /* phones and tablets: label sits below the animation instead of on top of it */
+  @media (max-width: 899px) {
+    .vj__stage {
+      display: flex;
+      flex-direction: column;
+      aspect-ratio: auto;
+      padding: 1.6rem 1.25rem 0.85rem;
+    }
+    .vj__lottie {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+    }
+    .vj__phase {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      align-self: flex-start;
+      max-width: calc(100% - 1.5rem);
+      margin-top: 0.6rem;
+      font-size: 0.7rem;
+    }
+  }
+  .vj__phase-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: eyebrow-pulse 2s ease-out infinite;
+  }
+  .vj__body {
+    display: grid;
+    gap: 0.75rem;
+    padding: clamp(1.25rem, 1rem + 1vw, 1.9rem);
+  }
+  .vj__title {
+    font-size: clamp(1.2rem, 1rem + 0.7vw, 1.55rem);
+    line-height: 1.2;
+    color: var(--heading);
+  }
+  .vj__text {
+    color: var(--text-2);
+    font-size: 0.97rem;
+  }
+  .vj__tags {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+  }
+  .vj__tags li {
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--gold) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+    color: var(--gold-text);
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+  :global(html[data-theme='dark']) .vj__tags li {
+    color: var(--gold);
+  }
+
+  /* ---------- Desktop: central spine, alternating sides ---------- */
+  @media (min-width: 900px) {
+    .journey {
+      --spine-x: 50%;
+    }
+    .vj__spine {
+      top: 0;
+    }
+    .vj__item {
+      grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr);
+      grid-template-areas: 'card node year';
+      column-gap: clamp(1.5rem, 3vw, 3.5rem);
+    }
+    .vj__item:nth-child(even) {
+      grid-template-areas: 'year node card';
+    }
+    .vj__item:nth-child(even) .vj__year {
+      justify-self: end;
+      text-align: right;
+    }
+    .vj__node {
+      width: 72px;
+      height: 72px;
+      font-size: 1rem;
+      justify-self: center;
+    }
+  }
+
+  /* ---------- Closing CTA ---------- */
+  .journey__cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-top: clamp(2rem, 1.5rem + 2.5vw, 3.25rem);
+    padding: clamp(1.25rem, 1rem + 1.5vw, 2rem) clamp(1.25rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .journey__cta p {
+    max-width: 52ch;
+    color: var(--text-2);
+  }
+  .journey__cta strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--heading);
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  type LottieAnim = { play(): void; pause(): void; goToAndStop(v: number, frame?: boolean): void; totalFrames: number };
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-journey]').forEach((section) => {
+    const items = [...section.querySelectorAll<HTMLElement>('[data-journey-item]')];
+    const list = section.querySelector<HTMLElement>('[data-journey-list]')!;
+    const hookYear = section.querySelector<HTMLElement>('[data-journey-hook-year]');
+    const years = items.map((it) => it.querySelector<HTMLElement>('[data-journey-year]')?.dataset.year ?? '');
+    const anims = new Map<HTMLElement, LottieAnim>();
+
+    /* ---------- Lottie: load when near, play only while visible ---------- */
+    const lotEls = [...section.querySelectorAll<HTMLElement>('[data-lottie]')];
+    const loadLottie = async () => {
+      const { default: lottie } = await import('lottie-web/build/player/lottie_light');
+      // the portable build embeds the JSON (window.__bbLottie) so it also works from disk
+      const embedded = (window as unknown as { __bbLottie?: Record<string, unknown> }).__bbLottie;
+      lotEls.forEach((el) => {
+        const data = embedded?.[el.dataset.lottie!.split('/').pop()!];
+        const anim = lottie.loadAnimation({
+          container: el,
+          renderer: 'svg',
+          loop: true,
+          autoplay: false,
+          ...(data ? { animationData: JSON.parse(JSON.stringify(data)) } : { path: el.dataset.lottie! }),
+          rendererSettings: { preserveAspectRatio: 'xMidYMid meet', progressiveLoad: true },
+        }) as unknown as LottieAnim;
+        anims.set(el, anim);
+        (anim as unknown as { addEventListener(e: string, cb: () => void): void }).addEventListener('DOMLoaded', () => {
+          if (reduce) anim.goToAndStop(anim.totalFrames - 20, true);
+          else if (el.dataset.visible === '1') anim.play();
+        });
+      });
+    };
+    const nearIO = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          nearIO.disconnect();
+          loadLottie().catch((err) => console.error('Lottie failed to load', err));
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    nearIO.observe(section);
+    const visIO = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const el = e.target as HTMLElement;
+          el.dataset.visible = e.isIntersecting ? '1' : '0';
+          const a = anims.get(el);
+          if (!a || reduce) return;
+          if (e.isIntersecting) a.play();
+          else a.pause();
+        }),
+      { threshold: 0.15 },
+    );
+    lotEls.forEach((el) => visIO.observe(el));
+
+    if (reduce) return; // everything stays filled and visible
+
+    /* ---------- Scroll choreography ---------- */
+    gsap.registerPlugin(ScrollTrigger);
+    section.classList.add('is-live');
+    list.style.setProperty('--p', '0');
+
+    const update = () => {
+      let cur = -1;
+      items.forEach((it, i) => it.classList.contains('is-on') && (cur = i));
+      items.forEach((it, i) => it.classList.toggle('is-current', i === cur));
+      if (hookYear) hookYear.textContent = years[Math.max(0, cur)];
+    };
+
+    // spine pours as the list scrolls past the middle of the screen
+    ScrollTrigger.create({
+      trigger: list,
+      start: 'top 58%',
+      end: 'bottom 58%',
+      onUpdate: (self) => list.style.setProperty('--p', self.progress.toFixed(4)),
+    });
+
+    items.forEach((it) => {
+      ScrollTrigger.create({
+        trigger: it,
+        start: 'top 58%',
+        onEnter: () => {
+          it.classList.add('is-on');
+          update();
+        },
+        onLeaveBack: () => {
+          it.classList.remove('is-on');
+          update();
+        },
+      });
+    });
+
+    const mm = gsap.matchMedia();
+    mm.add({ desk: '(min-width: 900px)', mob: '(max-width: 899px)' }, (ctx) => {
+      const desk = Boolean(ctx.conditions?.desk);
+      items.forEach((it, i) => {
+        const card = it.querySelector('[data-journey-card]');
+        const year = it.querySelector('[data-journey-year]');
+        const body = it.querySelectorAll('.vj__body > *');
+        const tl = gsap.timeline({ scrollTrigger: { trigger: it, start: 'top 85%', toggleActions: 'play none none none' } });
+        if (card) tl.from(card, { x: desk ? (i % 2 ? 80 : -80) : 40, y: 30, rotate: desk ? (i % 2 ? 2 : -2) : 1.5, autoAlpha: 0, duration: 0.9, ease: 'power3.out' });
+        if (body.length) tl.from(body, { y: 16, autoAlpha: 0, duration: 0.5, stagger: 0.08, ease: 'power3.out' }, 0.35);
+        if (year && desk) {
+          gsap.fromTo(year, { yPercent: 30 }, { yPercent: -30, ease: 'none', scrollTrigger: { trigger: it, start: 'top bottom', end: 'bottom top', scrub: true } });
+        }
+      });
+    });
+  });
+</script>

@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'outline' | 'glass' | 'ghost';
+  size?: 'sm' | 'md' | 'lg';
+  icon?: string;
+  arrow?: boolean;
+  block?: boolean;
+  class?: string;
+  type?: 'button' | 'submit';
+  [key: string]: unknown;
+}
+const { href, variant = 'primary', size = 'md', icon, arrow = false, block = false, class: className, type = 'button', ...rest } = Astro.props;
+const cls = ['btn', `btn--${variant}`, size !== 'md' && `btn--${size}`, block && 'btn--block', className].filter(Boolean).join(' ');
+---
+{
+  href ? (
+    <a href={href} class={cls} {...rest}>
+      {icon && <Icon name={icon} size={18} />}
+      <span>
+        <slot />
+      </span>
+      {arrow && <Icon name="arrow" size={18} class="btn__arrow" />}
+    </a>
+  ) : (
+    <button type={type} class={cls} {...rest}>
+      {icon && <Icon name={icon} size={18} />}
+      <span>
+        <slot />
+      </span>
+      {arrow && <Icon name="arrow" size={18} class="btn__arrow" />}
+    </button>
+  )
+}

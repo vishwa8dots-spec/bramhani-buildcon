@@ -1,0 +1,77 @@
+# Brahmani Buildcon — Apache / LiteSpeed rules for Hostinger
+Options -Indexes
+DirectoryIndex index.html index.php
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Force HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # www → apex (remove these two lines if the site should live on www)
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+  # Add a trailing slash to page URLs (not files)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_URI} !\.[a-zA-Z0-9]{2,5}$
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteRule ^(.*)$ /$1/ [L,R=301]
+
+  # ---- Old WordPress URLs → new equivalents (permanent) ----
+  RewriteRule ^home/?$ / [L,R=301]
+  RewriteRule ^about/?$ /about-us/ [L,R=301]
+  RewriteRule ^contact/?$ /contact-us/ [L,R=301]
+  RewriteRule ^blog/?$ /blogs/ [L,R=301]
+  RewriteRule ^blogs/page/([0-9]+)/?$ /blogs/$1/ [L,R=301]
+  RewriteRule ^(category|tag|author)/.*$ /blogs/ [L,R=301]
+  RewriteRule ^feed/?$ /blogs/ [L,R=301]
+  RewriteRule ^(.+)/feed/?$ /$1/ [L,R=301]
+  RewriteRule ^privacy-policy/?$ /privacy/ [L,R=301]
+  RewriteRule ^sitemap_index\.xml$ /sitemap-index.xml [L,R=301]
+  RewriteRule ^(post|page)-sitemap\.xml$ /sitemap-index.xml [L,R=301]
+  RewriteRule ^wp-sitemap\.xml$ /sitemap-index.xml [L,R=301]
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Caching: fingerprinted build assets for a year, media for a month, HTML always fresh
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|xml|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType image/avif "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType video/mp4 "access plus 1 month"
+  ExpiresByType application/pdf "access plus 1 week"
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType image/avif .avif
+  AddType image/webp .webp
+  AddType font/woff2 .woff2
+  AddType text/vtt .vtt
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml application/xml text/plain
+</IfModule>

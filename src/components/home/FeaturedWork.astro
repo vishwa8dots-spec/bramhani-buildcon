@@ -1,0 +1,117 @@
+---
+import { featuredProjects } from '../../data/projects';
+import { toCard } from '../../lib/cards';
+import ProjectCard from '../projects/ProjectCard';
+import Button from '../ui/Button.astro';
+
+const [lead, ...rest] = featuredProjects.map(toCard);
+---
+<section id="work" class="section featured" aria-labelledby="work-title">
+  <div class="featured__marquee" aria-hidden="true">
+    <div class="marquee" style="--speed:50s; --gap:3rem">
+      {
+        [0, 1].map(() => (
+          <div class="marquee__track">
+            <span>Featured Projects</span>
+            <span class="featured__star">✦</span>
+            <span>Across Gujarat</span>
+            <span class="featured__star">✦</span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="section-head section-head--split">
+      <div class="stack" style="--stack:1rem">
+        <p class="eyebrow" data-reveal="text">Featured portfolio</p>
+        <h2 id="work-title" data-reveal="heading">Featured Construction Projects Across <span class="accent">Gujarat</span></h2>
+      </div>
+      <p class="lead" data-reveal="text">
+        Housing, commercial and public buildings from the Brahmani Buildcon portfolio. Developer design renders are labelled as such.
+      </p>
+    </div>
+
+    <div class="featured__layout" data-reveal-group>
+      {
+        lead && (
+          <div class="featured__lead">
+            <ProjectCard project={lead} size="large" />
+          </div>
+        )
+      }
+      <div class="featured__grid">
+        {rest.map((p) => <ProjectCard project={p} />)}
+      </div>
+    </div>
+
+    <div class="featured__more">
+      <Button href="/projects/" variant="secondary" size="lg" arrow>View All Projects</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .featured {
+    overflow: clip;
+  }
+  .featured__marquee {
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    transform: rotate(-1deg);
+  }
+  .featured__marquee .marquee__track {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(3rem, 2rem + 6vw, 7.5rem);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--heading) 42%, transparent);
+  }
+  .featured__marquee .marquee__track > span:not(.featured__star):nth-child(4n + 3) {
+    color: color-mix(in srgb, var(--gold) 85%, transparent);
+    -webkit-text-stroke: 0;
+  }
+  .featured__star {
+    color: var(--gold);
+    -webkit-text-stroke: 0;
+    font-size: 0.5em;
+    display: inline-block;
+    animation: spin 8s linear infinite;
+  }
+  .featured__layout {
+    display: grid;
+    gap: clamp(2rem, 3vw, 3rem) clamp(1rem, 2vw, 2rem);
+  }
+  .featured__grid {
+    display: grid;
+    gap: clamp(2rem, 3vw, 3rem) clamp(1rem, 2vw, 2rem);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  }
+  @media (min-width: 1100px) {
+    .featured__layout {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: start;
+    }
+    .featured__lead {
+      grid-column: 1 / span 6;
+      position: sticky;
+      top: calc(var(--header-h) + 2rem);
+    }
+    .featured__grid {
+      grid-column: 7 / span 6;
+      grid-template-columns: 1fr 1fr;
+      align-content: start;
+    }
+    .featured__grid > :global(:nth-child(even)) {
+      margin-top: 3.5rem;
+    }
+  }
+  .featured__more {
+    display: flex;
+    justify-content: center;
+    margin-top: clamp(1.75rem, 3vw, 2.75rem);
+  }
+</style>

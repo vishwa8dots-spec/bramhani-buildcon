@@ -1,0 +1,456 @@
+---
+/**
+ * Interior page hero. Theme-aware (follows light / dark), clean editorial layout
+ * with optional side image, background image, or right-hand `aside` slot.
+ */
+import type { Media } from '../../data/types';
+import Picture from '../ui/Picture.astro';
+import { site } from '../../data/site';
+
+interface Crumb {
+  label: string;
+  href?: string;
+}
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  image?: Media;
+  /** 'side' = photo beside the copy, 'bg' = photo behind a theme-aware shade */
+  layout?: 'side' | 'bg';
+  crumbs?: Crumb[];
+  /** 'sm' = compact hero */
+  size?: 'md' | 'sm';
+  /** gold accent on the last word of the title */
+  accent?: boolean;
+  /** kept for compatibility; the outlined background word is no longer shown */
+  watermark?: string;
+}
+const { eyebrow, title, lead, image, layout = 'side', crumbs = [], size = 'md', accent = true } = Astro.props;
+const trail = [{ label: 'Home', href: '/' }, ...crumbs];
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    item: c.href ? new URL(c.href, Astro.site).href : new URL(Astro.url.pathname, Astro.site).href,
+  })),
+};
+const words = title.split(' ');
+// running character index so the letters rise one after another across the whole title
+let chars = 0;
+const parts = words.map((w, i) => {
+  const isAccent = accent && i === words.length - 1 && words.length > 1;
+  const start = chars;
+  chars += w.length;
+  return { w, i, isAccent, letters: [...w].map((ch, j) => ({ ch, c: start + j })) };
+});
+const hasSide = Boolean(image && layout === 'side');
+const hasBg = Boolean(image && layout === 'bg');
+const hasAside = !hasSide && Astro.slots.has('aside');
+---
+<section class:list={['phero', `phero--${size}`, hasBg && 'phero--bg', (hasSide || hasAside) && 'phero--side']} data-phero>
+  {
+    hasBg && image && (
+      <div class="phero__bg" data-phero-bg>
+        <Picture media={image} eager sizes="100vw" reveal={false} label={false} />
+      </div>
+    )
+  }
+  <div class="phero__fx" aria-hidden="true">
+    <div class="phero__grid gridlines"></div>
+    <span class="phero__band"></span>
+  </div>
+
+  <div class="container phero__inner">
+    <div class="phero__copy">
+      {
+        crumbs.length > 0 && (
+          <nav aria-label="Breadcrumb" class="ph-in" style="--d:0">
+            <ol class="crumbs crumbs--pill">
+              {trail.map((c, i) => (
+                <li>{c.href && i < trail.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      {eyebrow && <p class="eyebrow ph-in" style="--d:1">{eyebrow}</p>}
+      <h1 class="phero__title" aria-label={title}>
+        {parts.map((p) => (
+          <>
+            <span class:list={['phero__w', p.isAccent && 'phero__w--accent']} aria-hidden="true">
+              {p.isAccent ? (
+                <span class="accent phero__wi" style={`--i:${p.i}`}>{p.w}</span>
+              ) : (
+                <span class="phero__wi phero__wi--split">
+                  {p.letters.map((l) => (
+                    <span class="phero__c" style={`--c:${l.c}`}>{l.ch}</span>
+                  ))}
+                </span>
+              )}
+            </span>{' '}
+          </>
+        ))}
+      </h1>
+      {lead && <p class="lead phero__lead ph-in" style="--d:4">{lead}</p>}
+      <div class="phero__slot ph-in" style="--d:5"><slot /></div>
+    </div>
+    {
+      hasSide && image && (
+        <div class="phero__media ph-pop" data-phero-media>
+          <div class="phero__frame">
+            <Picture media={image} eager sizes="(min-width: 1024px) 38vw, 100vw" ratio="4 / 3" reveal={false} />
+            <span class="phero__shine" aria-hidden="true" />
+          </div>
+          <span class="phero__tick phero__tick--tl" aria-hidden="true" />
+          <span class="phero__tick phero__tick--br" aria-hidden="true" />
+          <span class="phero__chip" aria-hidden="true">
+            <b>{site.foundingYear}</b>
+            <small>Building Gujarat since</small>
+          </span>
+        </div>
+      )
+    }
+    {
+      hasAside && (
+        <div class="phero__aside ph-in" style="--d:3">
+          <slot name="aside" />
+        </div>
+      )
+    }
+  </div>
+</section>
+{crumbs.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />}
+
+<style>
+  .phero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--text);
+    border-bottom: 1px solid var(--line);
+  }
+  .phero__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+    align-items: center;
+    padding-block: clamp(2.25rem, 1.5rem + 3vw, 4.25rem) clamp(2.25rem, 1.5rem + 2.6vw, 4rem);
+  }
+  .phero--sm .phero__inner {
+    padding-block: clamp(1.5rem, 1rem + 1.5vw, 2.25rem) clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem);
+  }
+  .phero--sm .phero__copy {
+    gap: 0.8rem;
+  }
+  @media (min-width: 1024px) {
+    .phero--side .phero__inner {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(2.5rem, 5vw, 5rem);
+    }
+  }
+  .phero__copy {
+    display: grid;
+    gap: 1.05rem;
+    justify-items: start;
+    max-width: 780px;
+  }
+  .phero__title {
+    font-size: var(--fs-h1);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: var(--heading);
+    max-width: 20ch;
+  }
+  .phero--sm .phero__title {
+    font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3rem);
+    max-width: 26ch;
+  }
+  .phero__w {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
+  .phero__w > span {
+    display: inline-block;
+    transition: transform 900ms var(--ease-out);
+    transition-delay: calc(120ms + var(--i) * 70ms);
+  }
+  .phero__c {
+    display: inline-block;
+    transition: transform 800ms var(--ease-out), opacity 600ms var(--ease-out);
+    transition-delay: calc(140ms + var(--c) * 18ms);
+  }
+  /* gold underline drawn under the accent word */
+  .phero__w--accent {
+    position: relative;
+  }
+  .phero__w--accent::after {
+    content: '';
+    position: absolute;
+    left: 0.05em;
+    right: 0.12em;
+    bottom: 0.02em;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--gold-grad);
+    background-size: 200% 100%;
+    transform-origin: left;
+    transition: transform 900ms var(--ease-out) 900ms;
+    animation: accent-shine 4s linear infinite;
+  }
+  .phero__lead {
+    transition: transform 900ms var(--ease-out), opacity 700ms var(--ease-out), filter 900ms var(--ease-out) !important;
+    transition-delay: 450ms !important;
+  }
+  .phero__lead {
+    color: var(--text-2);
+  }
+  .phero__slot:empty {
+    display: none;
+  }
+
+  /* ---------- Effects ---------- */
+  .phero__fx {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .phero__grid {
+    position: absolute;
+    inset: 0;
+    -webkit-mask-image: radial-gradient(ellipse 70% 90% at 70% 40%, #000 15%, transparent 72%);
+    mask-image: radial-gradient(ellipse 70% 90% at 70% 40%, #000 15%, transparent 72%);
+    opacity: 0.7;
+  }
+  /* static, theme-aware wash: soft gold on the right, a thin gold rule along the bottom */
+  .phero__band {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, transparent 0 30%, color-mix(in srgb, var(--gold) 7%, transparent) 100%),
+      linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 55%, transparent) 50%, transparent) bottom / 100% 1px no-repeat;
+  }
+  .phero__aside {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* ---------- Side image ---------- */
+  .phero__media {
+    position: relative;
+    padding: 14px;
+  }
+  .phero__frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 120px var(--radius-xl) var(--radius-xl) var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+  }
+  .phero__frame :global(.media) {
+    border-radius: 0;
+  }
+  .phero__frame :global(img) {
+    transform: scale(1.1);
+    transition: transform 1.8s var(--ease-out);
+  }
+  .phero.is-in .phero__frame :global(img) {
+    transform: scale(1);
+  }
+  .phero__shine {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.3) 50%, transparent 65%);
+    transform: translateX(-120%);
+    animation: ph-shine 6s var(--ease-in-out) 1.5s infinite;
+  }
+  @keyframes ph-shine {
+    0%, 65% { transform: translateX(-120%); }
+    100% { transform: translateX(120%); }
+  }
+  .phero__tick {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border: 2px solid var(--gold);
+  }
+  .phero__tick--tl {
+    left: 0;
+    top: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-top-left-radius: 8px;
+  }
+  .phero__tick--br {
+    right: 0;
+    bottom: 0;
+    border-left: 0;
+    border-top: 0;
+    border-bottom-right-radius: 8px;
+  }
+  .phero__chip {
+    position: absolute;
+    left: -6px;
+    bottom: 34px;
+    display: grid;
+    padding: 0.7rem 1rem;
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+    animation: ph-bob 5s ease-in-out infinite;
+  }
+  .phero__chip b {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--gold-text);
+    order: 2;
+  }
+  .phero__chip small {
+    font-size: 0.72rem;
+    color: var(--text-2);
+  }
+  @keyframes ph-bob {
+    50% { translate: 0 -8px; }
+  }
+
+  /* ---------- Background image layout ---------- */
+  .phero__bg {
+    position: absolute;
+    inset: -6% 0 0;
+    z-index: -2;
+  }
+  .phero__bg :global(.media) {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
+  .phero--bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(0deg, var(--paper) 5%, color-mix(in srgb, var(--paper) 82%, transparent) 55%, color-mix(in srgb, var(--paper) 55%, transparent) 100%);
+  }
+  /* Phone / tablet: photo as a clear band on top that fades out; copy sits on the plain page below */
+  @media (max-width: 1023px) {
+    .phero--bg .phero__bg {
+      inset: 0 0 auto;
+      height: clamp(15rem, 66vw, 28rem);
+      -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+      mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+    }
+    .phero--bg .phero__bg :global(img) {
+      object-position: 60% 40% !important;
+    }
+    .phero--bg .phero__inner {
+      padding-top: clamp(11.5rem, 52vw, 22rem);
+      padding-bottom: 2.75rem;
+    }
+    .phero--bg::after {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--paper) 15%, transparent) 0%, transparent 30%);
+    }
+  }
+  /* Desktop: taller hero, photo kept clear on the right, shade only behind the copy */
+  @media (min-width: 1024px) {
+    .phero--bg .phero__inner {
+      min-height: clamp(500px, 66svh, 640px);
+    }
+    .phero--bg .phero__copy {
+      max-width: 46rem;
+    }
+    .phero--bg .phero__lead {
+      max-width: 40rem;
+    }
+    .phero--bg::after {
+      background:
+        linear-gradient(0deg, color-mix(in srgb, var(--paper) 45%, transparent) 0%, transparent 18%),
+        linear-gradient(90deg, color-mix(in srgb, var(--paper) 94%, transparent) 0%, color-mix(in srgb, var(--paper) 82%, transparent) 32%, color-mix(in srgb, var(--paper) 30%, transparent) 52%, transparent 70%);
+    }
+  }
+  /* copy over the photo: stronger text with a soft halo in the page colour */
+  .phero--bg .phero__lead {
+    color: var(--text);
+    font-weight: 500;
+    text-shadow: 0 0 14px var(--paper), 0 0 4px var(--paper);
+  }
+  /* larger headline on the photo hero */
+  .phero--bg .phero__title {
+    font-size: clamp(2.5rem, 1.55rem + 4.4vw, 5.25rem);
+    line-height: 1;
+    max-width: none;
+  }
+  /* keep the photo clean: no grid lines over it */
+  .phero--bg .phero__grid {
+    display: none;
+  }
+  .phero--bg .phero__fx {
+    z-index: 0;
+  }
+
+  /* ---------- Entrance (motion allowed, safety after 2.6s) ---------- */
+  .ph-in,
+  .ph-pop {
+    transition:
+      transform 900ms var(--ease-out),
+      opacity 700ms var(--ease-out),
+      clip-path 1200ms var(--ease-in-out);
+    transition-delay: calc(var(--d, 0) * 90ms);
+  }
+  :global(html.motion-ok) .phero:not(.is-in) .phero__w > span:not(.phero__wi--split) {
+    transform: translateY(105%);
+    animation: ph-safety 0s linear 2.6s forwards;
+  }
+  :global(html.motion-ok) .phero:not(.is-in) .phero__c {
+    transform: translateY(110%) rotate(12deg);
+    opacity: 0;
+    animation: ph-safety 0s linear 2.6s forwards;
+  }
+  :global(html.motion-ok) .phero:not(.is-in) .phero__w--accent::after {
+    transform: scaleX(0);
+  }
+  :global(html.motion-ok) .phero:not(.is-in) .phero__lead {
+    filter: blur(8px);
+  }
+  :global(html.motion-ok) .phero:not(.is-in) .ph-in {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: ph-safety 0s linear 2.6s forwards;
+  }
+  :global(html.motion-ok) .phero:not(.is-in) .ph-pop {
+    clip-path: inset(100% 0 0 0);
+    animation: ph-safety 0s linear 2.6s forwards;
+  }
+  @keyframes ph-safety {
+    to { transform: none; opacity: 1; clip-path: inset(0); }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-phero]').forEach((hero) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('is-in')));
+    if (reduce) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.5 };
+    const media = hero.querySelector('[data-phero-media]');
+    const bg = hero.querySelector('[data-phero-bg]');
+    if (media) gsap.to(media, { yPercent: 10, ease: 'none', scrollTrigger: { ...st } });
+    if (bg) gsap.to(bg, { yPercent: 14, ease: 'none', scrollTrigger: { ...st } });
+  });
+</script>

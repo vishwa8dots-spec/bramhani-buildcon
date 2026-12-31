@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  href: string;
+  arrow?: boolean;
+  gold?: boolean;
+  underlined?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+const { href, arrow = true, gold = true, underlined = false, class: className, ...rest } = Astro.props;
+---
+<a href={href} class:list={['tlink', gold && 'tlink--gold', underlined && 'tlink--underlined', className]} {...rest}>
+  <span class="tlink__label"><slot /></span>
+  {arrow && <Icon name="arrow" size={17} class="tlink__arrow" />}
+</a>

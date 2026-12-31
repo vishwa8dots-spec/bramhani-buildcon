@@ -1,0 +1,224 @@
+---
+/**
+ * Articles live at the site root (e.g. /rcc-frame-vs-load-bearing-construction/),
+ * exactly like the previous WordPress site, so existing links and rankings carry over.
+ */
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TextLink from '../components/ui/TextLink.astro';
+import Button from '../components/ui/Button.astro';
+import { services } from '../data/services';
+import { site } from '../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('insights', ({ data }) => !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+interface Props {
+  post: CollectionEntry<'insights'>;
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const fmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+const words = (post.body ?? '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 220));
+
+// Relevant internal links, picked from words in the title
+const t = post.data.title.toLowerCase();
+const relatedServices = services.filter((s) => {
+  if (s.slug === 'commercial-construction') return /commercial|office|mall|grade-a|retail|rental/.test(t);
+  if (s.slug === 'residential-construction') return /home|residential|vastu|house|homebuyer|rcc/.test(t);
+  if (s.slug === 'hostel-pg-construction') return /hostel|pg|student|co-living/.test(t);
+  if (s.slug === 'government-infrastructure') return /infrastructure|government|metro/.test(t);
+  if (s.slug === 'project-planning-management') return /delay|payment|contract|quality|approval|gdcr|rera|budget|cost|checklist|noc|seismic/.test(t);
+  return false;
+});
+const links = relatedServices.length ? relatedServices.slice(0, 3) : services.slice(0, 2);
+
+const all = (await getCollection('insights', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const i = all.findIndex((p) => p.id === post.id);
+const more = [all[i + 1], all[i - 1], all[i + 2]].filter(Boolean).slice(0, 2);
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+  image: post.data.cover ? new URL(post.data.cover.src, Astro.site).href : undefined,
+  author: { '@type': 'Organization', name: site.name },
+  publisher: { '@id': new URL('/#organization', Astro.site).href },
+  mainEntityOfPage: new URL(`/${post.id}/`, Astro.site).href,
+};
+import PageHero from '../components/layout/PageHero.astro';
+---
+<BaseLayout
+  title={post.data.title.length > 46 ? post.data.title : `${post.data.title} | Brahmani Buildcon`}
+  description={post.data.description}
+  image={post.data.cover?.src}
+  imageAlt={post.data.cover?.alt}
+  type="article"
+  section="Blogs"
+  publishedTime={post.data.pubDate}
+  modifiedTime={post.data.updatedDate}
+  jsonLd={[articleLd]}
+>
+  <article>
+    <PageHero
+      size="sm"
+      eyebrow={`${fmt.format(post.data.pubDate)} · ${minutes} min read`}
+      title={post.data.title}
+      accent={false}
+      crumbs={[{ label: 'Blogs', href: '/blogs/' }, { label: 'Article' }]}
+      watermark="Blogs"
+    />
+
+    {
+      post.data.cover && (
+        <div class="container art-cover" data-reveal="image">
+          <div class="media" style={`aspect-ratio: ${post.data.cover.width} / ${post.data.cover.height}`}>
+            <img
+              src={post.data.cover.src}
+              width={post.data.cover.width}
+              height={post.data.cover.height}
+              alt={post.data.cover.alt}
+              fetchpriority="high"
+              decoding="async"
+            />
+          </div>
+        </div>
+      )
+    }
+
+    <div class="container art-layout">
+      <div class="prose art-body">
+        <Content />
+      </div>
+      <aside class="art-aside" aria-label="Related">
+        <div class="art-aside__box">
+          <p class="eyebrow">Related services</p>
+          <ul role="list">
+            {
+              links.map((s) => (
+                <li>
+                  <TextLink href={`/services/#${s.slug}`}>{s.title}</TextLink>
+                </li>
+              ))
+            }
+            <li>
+              <TextLink href="/projects/">View our projects</TextLink>
+            </li>
+          </ul>
+          <Button href="/contact-us/#enquiry" variant="primary" arrow block>Discuss Your Project</Button>
+          <a class="art-aside__call" href={site.phones[0].href}>Or call us</a>
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  {
+    more.length > 0 && (
+      <nav class="section section--tight section--concrete" aria-labelledby="more-title">
+        <div class="container">
+          <div class="section-head section-head--split art-more__head">
+            <div>
+              <p class="eyebrow">Keep reading</p>
+              <h2 id="more-title" class="art-more-title">More Blogs</h2>
+            </div>
+            <div>
+              <TextLink href="/blogs/" underlined>All articles</TextLink>
+            </div>
+          </div>
+          <ul class="art-more-grid" role="list">
+            {more.map((m) => (
+              <li>
+                <article class="acard">
+                  {m.data.cover ? (
+                    <div class="media acard__media">
+                      <img src={m.data.cover.src} width={m.data.cover.width} height={m.data.cover.height} alt="" loading="lazy" decoding="async" />
+                    </div>
+                  ) : (
+                    <div class="media acard__media blueprint" />
+                  )}
+                  <div class="acard__body">
+                    <p class="acard__date">
+                      <time datetime={m.data.pubDate.toISOString()}>{fmt.format(m.data.pubDate)}</time>
+                    </p>
+                    <h3 class="acard__title">
+                      <a href={`/${m.id}/`}>{m.data.title}</a>
+                    </h3>
+                    <p class="acard__excerpt">{m.data.description}</p>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .art-cover {
+    margin-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+  .art-cover .media {
+    max-width: 1100px;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--line);
+  }
+  .art-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-block: clamp(2rem, 4vw, 4rem) var(--section);
+  }
+  @media (min-width: 1100px) {
+    .art-layout {
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 4.5rem;
+    }
+    .art-aside__box {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+  .art-aside__box {
+    display: grid;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+  }
+  .art-aside__box ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .art-aside__box :global(.tlink) {
+    font-size: 0.95rem;
+  }
+  .art-aside__call {
+    font-size: 0.9rem;
+    text-align: center;
+    color: var(--text-2);
+  }
+  .art-more__head {
+    margin-bottom: 1.5rem;
+  }
+  .art-more-title {
+    font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+    margin-top: 0.5rem;
+  }
+  .art-more-grid {
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.75rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  }
+</style>

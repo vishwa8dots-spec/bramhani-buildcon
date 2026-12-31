@@ -1,0 +1,398 @@
+---
+/**
+ * "From Plans to Build" — four construction stages.
+ * The HTML (headings, text, SVG illustrations) is the complete, accessible version.
+ * On capable desktops the BuildScene island switches the section to data-mode="3d",
+ * loads Three.js and drives the model with a short pinned scroll.
+ */
+import BuildScene from './BuildScene';
+
+const stages = [
+  { title: 'Foundation', text: 'Setting out on the blueprint grid, excavation, footings and the plinth that carries the building.' },
+  { title: 'Structure', text: 'Columns and floor slabs rise level by level to form the RCC frame.' },
+  { title: 'Envelope', text: 'External walls, façade panels and openings close the frame against sun and rain.' },
+  { title: 'Finished Form', text: 'Parapets, shading fins and the completed massing: the building as it will stand.' },
+];
+const cols = [40, 90, 140, 190];
+---
+<section class="build blueprint on-dark" data-build data-mode="static" aria-labelledby="build-title">
+  <BuildScene client:visible={{ rootMargin: '400px' }} stages={stages.map((s) => s.title)} />
+  <div class="build__pin" data-build-pin>
+    <div class="container build__grid">
+      <div class="build__copy">
+        <p class="eyebrow" data-reveal="text">Construction process</p>
+        <h2 id="build-title" data-reveal="heading">Our Construction Process: From Plans to <span class="accent">Build</span></h2>
+        <p class="lead build__lead" data-reveal="text">How a building comes together on site, shown in four stages.</p>
+
+        <ol class="build__stages" role="list">
+          {
+            stages.map((s, i) => (
+              <li class:list={['bstage', i === 0 && 'is-active']} data-build-stage={i}>
+                <div class="bstage__illus" aria-hidden="true">
+                  <svg viewBox="0 0 230 170" fill="none">
+                    <line x1="10" y1="150" x2="220" y2="150" class="il-base" />
+                    {/* foundation: footings + plinth */}
+                    {cols.map((x) => <rect x={x - 7} y="150" width="14" height="10" class="il-found" />)}
+                    <rect x="28" y="142" width="174" height="8" class="il-found il-fill" />
+                    {i >= 1 && (
+                      <g class="il-struct">
+                        {cols.map((x) => <line x1={x} y1="142" x2={x} y2="38" />)}
+                        {[116, 90, 64, 38].map((y) => <line x1="28" y1={y} x2="202" y2={y} class="il-slab" />)}
+                      </g>
+                    )}
+                    {i >= 2 && (
+                      <g class="il-env">
+                        {[116, 90, 64, 38].map((y) =>
+                          [40, 90, 140].map((x) => <rect x={x + 3} y={y + 3} width="44" height="20" />),
+                        )}
+                      </g>
+                    )}
+                    {i >= 3 && (
+                      <g class="il-fin">
+                        <polyline points="26,38 26,28 204,28 204,38" />
+                        {[52, 64, 76, 102, 114, 126, 152, 164, 176].map((x) => <line x1={x} y1="34" x2={x} y2="142" />)}
+                      </g>
+                    )}
+                  </svg>
+                </div>
+                <div class="bstage__text">
+                  <span class="bstage__num">Stage {String(i + 1).padStart(2, '0')}</span>
+                  <h3 class="bstage__title">{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <div class="build__visual">
+        <div class="build__canvas" data-build-mount></div>
+        <div class="build__hud">
+          <p class="build__label">Construction-process illustration</p>
+          <p class="build__current" aria-live="polite" data-build-current>Stage 1 of 4: Foundation</p>
+          <div class="build__progress" aria-hidden="true">
+            {stages.map((_, i) => <span class:list={[i === 0 && 'is-on']} data-build-seg={i} />)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .build {
+    position: relative;
+    color: var(--text-on-dark);
+    overflow: clip;
+  }
+  .build__pin {
+    padding-block: var(--section);
+  }
+  .build__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+  .build__copy {
+    display: grid;
+    gap: 1.1rem;
+    align-content: start;
+  }
+  .build__lead {
+    margin-bottom: 1.5rem;
+  }
+  .build__stages {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .bstage {
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--line-dark);
+    border-radius: var(--radius-lg);
+    background: rgba(8, 12, 20, 0.55);
+  }
+  .bstage__num {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .bstage__title {
+    margin: 0.35rem 0 0.5rem;
+    font-size: clamp(1.15rem, 1rem + 0.5vw, 1.45rem);
+  }
+  .bstage p {
+    color: var(--text-on-dark-2);
+  }
+  .bstage__illus svg {
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    stroke-linecap: square;
+  }
+  .il-base {
+    stroke: var(--gold);
+    stroke-width: 2;
+  }
+  .il-found {
+    stroke: #8fa3b8;
+    stroke-width: 1.4;
+  }
+  .il-fill {
+    fill: rgba(143, 163, 184, 0.2);
+  }
+  .il-struct line {
+    stroke: #d9e1ea;
+    stroke-width: 2.2;
+  }
+  .il-struct .il-slab {
+    stroke-width: 3.2;
+  }
+  .il-env rect {
+    fill: rgba(205, 199, 189, 0.22);
+    stroke: rgba(205, 199, 189, 0.7);
+    stroke-width: 1;
+  }
+  .il-fin polyline {
+    stroke: var(--gold);
+    stroke-width: 2;
+  }
+  .il-fin line {
+    stroke: rgba(181, 137, 59, 0.7);
+    stroke-width: 1.4;
+  }
+
+  /* static (mobile / reduced motion / no WebGL): vertical steps */
+  .build[data-mode='static'] .build__visual {
+    display: none;
+  }
+  @media (min-width: 700px) {
+    .build[data-mode='static'] .build__stages {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1200px) {
+    .build[data-mode='static'] .build__stages {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* interactive 3D on capable desktops */
+  .build[data-mode='3d'] .build__pin {
+    min-height: calc(100vh - var(--header-h));
+    display: flex;
+    align-items: center;
+    padding-block: clamp(2rem, 5vh, 4rem);
+  }
+  .build[data-mode='3d'] .build__grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+  .build[data-mode='3d'] .bstage__illus {
+    display: none;
+  }
+  .build[data-mode='3d'] .build__stages {
+    gap: 0;
+    border-left: 1px solid var(--line-dark);
+  }
+  .build[data-mode='3d'] .bstage {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0.7rem 0 0.7rem 1.4rem;
+    position: relative;
+    opacity: 0.45;
+    transition: opacity var(--t-med) var(--ease-out);
+  }
+  .build[data-mode='3d'] .bstage::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--gold);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 400ms var(--ease-out);
+  }
+  .build[data-mode='3d'] .bstage.is-active {
+    opacity: 1;
+  }
+  .build[data-mode='3d'] .bstage.is-active::before {
+    transform: none;
+  }
+  .build[data-mode='3d'] .bstage p {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 420ms var(--ease-out);
+  }
+  .build[data-mode='3d'] .bstage.is-active p {
+    max-height: 6em;
+  }
+  .build[data-mode='3d'] .bstage__title {
+    font-size: clamp(1.1rem, 0.95rem + 0.5vw, 1.4rem);
+    margin-bottom: 0.25rem;
+  }
+
+  /* 3D on phones and tablets: model on top, stage list underneath, all inside one screen */
+  @media (max-width: 1023px) {
+    .build[data-mode='3d'] .build__pin {
+      min-height: calc(100svh - var(--header-h));
+      padding-block: 1rem;
+    }
+    .build[data-mode='3d'] .build__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+    .build[data-mode='3d'] .build__visual {
+      order: -1;
+    }
+    .build[data-mode='3d'] .build__canvas {
+      aspect-ratio: auto;
+      height: min(40svh, 380px);
+      max-height: none;
+    }
+    .build[data-mode='3d'] .build__hud {
+      margin-top: 0.25rem;
+      font-size: 0.78rem;
+    }
+    .build[data-mode='3d'] .build__label {
+      display: none;
+    }
+    .build[data-mode='3d'] .build__copy {
+      gap: 0.5rem;
+    }
+    .build[data-mode='3d'] .build__copy .eyebrow,
+    .build[data-mode='3d'] .build__lead {
+      display: none;
+    }
+    .build[data-mode='3d'] h2 {
+      font-size: clamp(1.35rem, 1rem + 2.4vw, 2rem);
+      margin-bottom: 0.35rem;
+    }
+    .build[data-mode='3d'] .bstage {
+      padding: 0.45rem 0 0.45rem 1.1rem;
+    }
+    .build[data-mode='3d'] .bstage__num {
+      font-size: 0.66rem;
+    }
+    .build[data-mode='3d'] .bstage__title {
+      font-size: 1.02rem;
+      margin: 0.1rem 0 0.15rem;
+    }
+    .build[data-mode='3d'] .bstage p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+  }
+  /* phones/tablets: only the active stage is shown, all stages share one slot,
+     so the pinned screen never grows taller than the viewport */
+  @media (max-width: 1023px) {
+    .build[data-mode='3d'] .build__stages {
+      display: grid;
+      border-left: 0;
+    }
+    .build[data-mode='3d'] .bstage {
+      grid-area: 1 / 1;
+      padding: 0.9rem 1rem 1rem 1.1rem;
+      border-radius: 16px;
+      background: rgba(8, 12, 20, 0.6);
+      border: 1px solid var(--line-dark);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: opacity 350ms var(--ease-out), transform 450ms var(--ease-out), visibility 0s 350ms;
+    }
+    .build[data-mode='3d'] .bstage.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition-delay: 0s;
+    }
+    .build[data-mode='3d'] .bstage::before {
+      top: 14px;
+      bottom: 14px;
+      left: 0;
+      border-radius: 2px;
+    }
+    .build[data-mode='3d'] .bstage p,
+    .build[data-mode='3d'] .bstage.is-active p {
+      max-height: none;
+    }
+    .build[data-mode='3d'] .build__canvas {
+      height: min(46svh, 420px);
+    }
+    .build[data-mode='3d'] .build__pin {
+      align-items: flex-start;
+      padding-block: 1rem 5.5rem;
+    }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .build[data-mode='3d'] .build__canvas {
+      height: min(54svh, 600px);
+    }
+    .build[data-mode='3d'] .build__pin {
+      align-items: center;
+      padding-block: 2rem 6rem;
+    }
+  }
+
+  .build__visual {
+    position: relative;
+  }
+  .build__canvas {
+    position: relative;
+    aspect-ratio: 7 / 6;
+    max-height: calc(100vh - var(--header-h) - 9rem);
+    width: 100%;
+    margin-inline: auto;
+  }
+  .build__canvas {
+    -webkit-mask-image: radial-gradient(ellipse 58% 60% at 50% 52%, #000 62%, transparent 100%);
+    mask-image: radial-gradient(ellipse 58% 60% at 50% 52%, #000 62%, transparent 100%);
+  }
+  .build__canvas :global(canvas) {
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+  }
+  .build__hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+  }
+  .build__label {
+    color: var(--text-on-dark-2);
+    letter-spacing: 0.06em;
+  }
+  .build__current {
+    font-weight: 600;
+    color: var(--text-on-dark);
+  }
+  .build__progress {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    width: 100%;
+  }
+  .build__progress span {
+    height: 3px;
+    background: var(--line-dark);
+    transition: background-color var(--t-med);
+  }
+  .build__progress span.is-on {
+    background: var(--gold);
+  }
+</style>

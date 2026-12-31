@@ -1,0 +1,636 @@
+---
+import Faq from '../components/ui/Faq.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import Picture from '../components/ui/Picture.astro';
+import Button from '../components/ui/Button.astro';
+import TextLink from '../components/ui/TextLink.astro';
+import Icon from '../components/ui/Icon.astro';
+import { services } from '../data/services';
+import { categoryBySlug, projectsIn } from '../data/projects';
+import { site } from '../data/site';
+
+const iconFor: Record<string, string> = {
+  'project-planning-management': 'plan',
+  'residential-construction': 'home',
+  'commercial-construction': 'office',
+  'hostel-pg-construction': 'bed',
+  'construction-with-material': 'bricks',
+  'government-infrastructure': 'columns',
+};
+
+const models = [
+  {
+    icon: 'plan',
+    tag: 'Advisory & Oversight',
+    title: 'Planning & Project Management',
+    text: 'Ideal for developers and institutions that need scope sequencing, schedule control and contractor coordination from drawings to handover.',
+    href: '#project-planning-management',
+  },
+  {
+    icon: 'bricks',
+    tag: 'Single-Point Contract',
+    title: 'Construction with Material',
+    text: 'One accountable team handling labour, approved material procurement, testing and site execution against agreed specifications.',
+    href: '#construction-with-material',
+  },
+  {
+    icon: 'bed',
+    tag: 'Ready to Operate',
+    title: 'Turnkey Delivery',
+    text: 'End-to-end execution from structure through interiors and furniture—built for hostels, PG residences and commercial fit-outs.',
+    href: '#hostel-pg-construction',
+  },
+];
+
+const serviceLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: services.map((s, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Service',
+      name: s.title,
+      description: s.short,
+      provider: { '@id': new URL('/#organization', Astro.site).href },
+      areaServed: 'Gujarat, India',
+      url: new URL(`/services/#${s.slug}`, Astro.site).href,
+    },
+  })),
+};
+---
+<BaseLayout
+  title="Construction Services in Ahmedabad | Brahmani Buildcon"
+  description="Project planning and management, residential, commercial, hostel / PG, construction with material, and government and infrastructure construction across Gujarat."
+  jsonLd={[serviceLd]}
+>
+  <PageHero
+    eyebrow="Services"
+    title="Construction Services in Ahmedabad"
+    lead={`Six services from ${site.name}, covering everything from the first plan to a finished building.`}
+    crumbs={[{ label: 'Services' }]}
+    watermark="Services"
+  >
+    <nav aria-label="Services on this page" class="svc-jump">
+      <ul role="list">
+        {
+          services.map((s, i) => (
+            <li>
+              <a href={'#' + s.slug} class="svc-chip">
+                <span class="svc-chip__n">{String(i + 1).padStart(2, '0')}</span>
+                <span>{s.title}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div slot="aside" class="phero-panel">
+      <div class="phero-panel__top">
+        <span>Delivery capability</span>
+        <span>Gujarat-wide</span>
+      </div>
+      <dl class="phero-panel__grid">
+        <div class="phero-panel__stat">
+          <dt>Core service lines</dt>
+          <dd>{String(services.length).padStart(2, '0')}</dd>
+        </div>
+        <div class="phero-panel__stat">
+          <dt>Completed projects</dt>
+          <dd>55+</dd>
+        </div>
+        <div class="phero-panel__stat">
+          <dt>Execution model</dt>
+          <dd>In-House</dd>
+        </div>
+        <div class="phero-panel__stat">
+          <dt>Contract options</dt>
+          <dd>Turnkey</dd>
+        </div>
+      </dl>
+      <div class="phero-panel__foot">
+        <span>Need help choosing a scope?</span>
+        <TextLink href="/contact-us/#enquiry" gold>Talk to us</TextLink>
+      </div>
+    </div>
+  </PageHero>
+
+  <!-- Quick sticky bar on desktop/tablet -->
+  <nav class="svc-dock" aria-label="Jump to service">
+    <div class="container svc-dock__inner">
+      {
+        services.map((s, i) => (
+          <a href={`#${s.slug}`} class="svc-dock__link">
+            <span>{String(i + 1).padStart(2, '0')}</span>
+            {s.title.replace(' Projects', '')}
+          </a>
+        ))
+      }
+    </div>
+  </nav>
+
+  {
+    services.map((s, i) => {
+      const related = s.category ? projectsIn(s.category).slice(0, 3) : [];
+      const cat = s.category ? categoryBySlug[s.category] : null;
+      return (
+        <section id={s.slug} class:list={['section svc', i % 2 === 1 && 'section--concrete', i % 2 === 1 && 'svc--flip']} aria-labelledby={`${s.slug}-title`}>
+          <div class="container">
+            <article class="svc-dossier">
+              <header class="svc-dossier__bar">
+                <div class="svc-dossier__id">
+                  <span class="svc-dossier__ico" aria-hidden="true">
+                    <Icon name={iconFor[s.slug] ?? 'plan'} size={20} />
+                  </span>
+                  <span class="svc-dossier__num">
+                    Service {String(i + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')}
+                  </span>
+                </div>
+                {cat && (
+                  <a href={cat.href} class="svc-dossier__cat">
+                    <span>{cat.label} Portfolio</span>
+                    <Icon name="arrow" size={14} />
+                  </a>
+                )}
+              </header>
+
+              <div class="svc__grid">
+                <div class="svc__media" data-tilt data-svc-media>
+                  <span class="svc__frame" aria-hidden="true" />
+                  <Picture media={s.image} sizes="(min-width: 1024px) 44vw, 100vw" ratio="4 / 3" />
+                  <span class="svc__badge" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                </div>
+
+                <div class="svc__copy">
+                  <h2 id={`${s.slug}-title`} data-reveal="heading">
+                    {s.title}
+                  </h2>
+                  <p class="svc__short" data-reveal="text">{s.short}</p>
+                  <div class="flow svc__body" data-reveal="text">
+                    {s.body.map((p) => (
+                      <p>{p}</p>
+                    ))}
+                  </div>
+
+                  <div class="svc__scope">
+                    <p class="svc__scope-label">Key deliverables &amp; scope</p>
+                    <ul class="svc__covers" role="list" data-reveal-group>
+                      {s.covers.map((c) => (
+                        <li data-reveal-item>
+                          <Icon name="check" size={17} />
+                          <span>{c}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {related.length > 0 && (
+                    <div class="svc__related">
+                      <span class="svc__related-lbl">Featured examples:</span>
+                      <div class="svc__related-pills">
+                        {related.map((p) => (
+                          <a href={`/projects/${p.slug}/`} class="svc__proj-pill">
+                            {p.name}
+                            <Icon name="arrow" size={13} />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div class="btn-row btn-row--stack">
+                    <Button href={`/contact-us/?type=${encodeURIComponent(s.enquiryType)}#enquiry`} variant="primary" arrow>
+                      Enquire about {s.title.replace(' Projects', '')}
+                    </Button>
+                    {cat && <TextLink href={cat.href} underlined>View {cat.label.toLowerCase()} projects</TextLink>}
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+      );
+    })
+  }
+
+  <!-- Engagement models -->
+  <section class="section section--dark blueprint svc-models" aria-labelledby="models-title">
+    <div class="container">
+      <header class="section-head section-head--split">
+        <div class="stack" style="--stack:1rem">
+          <p class="eyebrow" data-reveal="text">How we work with you</p>
+          <h2 id="models-title" data-reveal="heading">Flexible Engagement <span class="accent">Models</span></h2>
+        </div>
+        <p class="lead" data-reveal="text">
+          Choose the contract structure that fits your project—from pure site execution and planning oversight to full material supply and turnkey handover.
+        </p>
+      </header>
+      <ul class="models-grid" role="list" data-reveal-group>
+        {
+          models.map((m, idx) => (
+            <li class="model-card" data-reveal-item data-spotlight>
+              <div class="model-card__top">
+                <span class="model-card__ico" aria-hidden="true"><Icon name={m.icon} size={22} /></span>
+                <span class="model-card__tag">{m.tag}</span>
+                <span class="model-card__num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+              </div>
+              <h3>{m.title}</h3>
+              <p>{m.text}</p>
+              <a href={m.href} class="model-card__link">
+                <span>Read scope details</span>
+                <Icon name="arrow" size={16} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+  <Faq page="services" />
+
+</BaseLayout>
+
+<style>
+  .svc-jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+    margin-top: 0.75rem;
+  }
+  .svc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.9rem 0.4rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: color-mix(in srgb, var(--surface) 75%, transparent);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: var(--heading);
+    font-size: 0.84rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 250ms, transform 300ms var(--ease-spring), box-shadow 250ms;
+  }
+  .svc-chip:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px -12px var(--glow);
+  }
+  .svc-chip__n {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--inverse);
+    color: var(--inverse-fg);
+    font-family: var(--font-display);
+    font-size: 0.68rem;
+    font-weight: 700;
+    transition: background 250ms, color 250ms;
+  }
+  .svc-chip:hover .svc-chip__n {
+    background: var(--gold);
+    color: #14181f;
+  }
+
+  /* ---------- Sticky quick-jump strip ---------- */
+  .svc-dock {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 40;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .svc-dock__inner {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block: 0.65rem;
+  }
+  .svc-dock__inner::-webkit-scrollbar {
+    display: none;
+  }
+  .svc-dock__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex: none;
+    padding: 0.38rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    transition: border-color 200ms, background 200ms, color 200ms;
+  }
+  .svc-dock__link span {
+    color: var(--gold-text);
+    font-weight: 700;
+    font-size: 0.72rem;
+  }
+  .svc-dock__link:hover,
+  .svc-dock__link:focus-visible {
+    border-color: var(--gold);
+    background: var(--surface-2);
+    color: var(--heading);
+  }
+
+  /* ---------- Service dossier ---------- */
+  .svc {
+    position: relative;
+    overflow: clip;
+    padding-block: clamp(2.5rem, 1.8rem + 2.6vw, 4rem);
+    scroll-margin-top: calc(var(--header-h) + 52px);
+  }
+  .svc-dossier {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    padding: clamp(1.25rem, 2.5vw, 2.5rem);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .svc-dossier__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .svc-dossier__id {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .svc-dossier__ico {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--inverse);
+    color: var(--gold);
+  }
+  .svc-dossier__num {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+  .svc-dossier__cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--heading);
+    transition: border-color 200ms, color 200ms;
+  }
+  .svc-dossier__cat:hover {
+    border-color: var(--gold);
+    color: var(--gold-text);
+  }
+
+  .svc__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.75rem, 3vw, 3.5rem);
+    align-items: center;
+  }
+  @media (min-width: 1024px) {
+    .svc__grid {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    }
+    .svc--flip .svc__media {
+      order: 2;
+    }
+  }
+  .svc__media {
+    position: relative;
+    padding: 0 12px 12px 0;
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 500ms var(--ease-out);
+  }
+  .svc__media :global(.media) {
+    position: relative;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+  .svc__frame {
+    position: absolute;
+    inset: 12px 0 0 12px;
+    border: 2px solid color-mix(in srgb, var(--gold) 50%, transparent);
+    border-radius: var(--radius-lg);
+    transition: translate 500ms var(--ease-out);
+  }
+  .svc__media:hover .svc__frame {
+    translate: 5px 5px;
+  }
+  .svc__badge {
+    position: absolute;
+    left: 14px;
+    bottom: 24px;
+    z-index: 2;
+    padding: 0.35rem 0.75rem;
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.78);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: var(--gold-light);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  .svc__copy {
+    display: grid;
+    gap: 1.05rem;
+    justify-items: start;
+  }
+  .svc__short {
+    font-family: var(--font-display);
+    font-size: clamp(1.04rem, 0.98rem + 0.3vw, 1.18rem);
+    font-weight: 500;
+    color: var(--heading);
+    max-width: 56ch;
+  }
+  .svc__body p {
+    color: var(--text-2);
+    max-width: 60ch;
+  }
+  .svc__scope {
+    width: 100%;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .svc__scope-label {
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+    margin-bottom: 0.65rem;
+  }
+  .svc__covers {
+    display: grid;
+    gap: 0.5rem 1.25rem;
+    list-style: none;
+    padding: 0;
+  }
+  @media (min-width: 640px) {
+    .svc__covers {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .svc__covers li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .svc__covers :global(svg) {
+    color: var(--gold-text);
+    margin-top: 0.2rem;
+    flex: none;
+  }
+  .svc__related {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .svc__related-lbl {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .svc__related-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .svc__proj-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--heading);
+    transition: border-color 200ms, color 200ms;
+  }
+  .svc__proj-pill:hover {
+    border-color: var(--gold);
+    color: var(--gold-text);
+  }
+
+  /* ---------- Engagement models ---------- */
+  .models-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: 1.25rem;
+  }
+  .model-card {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    gap: 0.8rem;
+    align-content: start;
+    padding: 1.6rem;
+    border-radius: var(--radius-xl);
+    background: rgba(16, 24, 38, 0.72);
+    border: 1px solid var(--line-dark);
+    transition: transform 400ms var(--ease-out), border-color 300ms;
+  }
+  .model-card:hover {
+    transform: translateY(-5px);
+    border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  .model-card__top {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .model-card__ico {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--gold) 18%, transparent);
+    border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+    color: var(--gold-light);
+  }
+  .model-card__tag {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+  }
+  .model-card__num {
+    margin-left: auto;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.6rem;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(216, 180, 108, 0.45);
+  }
+  .model-card h3 {
+    font-size: 1.25rem;
+    color: #fff;
+  }
+  .model-card p {
+    color: var(--text-on-dark-2);
+    font-size: 0.94rem;
+  }
+  .model-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--gold-light);
+  }
+  .model-card__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

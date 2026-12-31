@@ -1,0 +1,150 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/layout/PageHero.astro';
+import { site, fullAddress } from '../data/site';
+const updated = '30 November 2026';
+const sections = [
+  { id: 'who-we-are', label: 'Who we are' },
+  { id: 'what-we-collect', label: 'What we collect' },
+  { id: 'how-we-use-it', label: 'How we use it' },
+  { id: 'storage', label: 'How it is sent and stored' },
+  { id: 'third-party', label: 'Third-party services' },
+  { id: 'your-choices', label: 'Your choices' },
+  { id: 'changes', label: 'Changes' },
+];
+---
+<BaseLayout title="Privacy Notice | Brahmani Buildcon" description="How Brahmani Buildcon handles the information you send through this website.">
+  <PageHero
+    size="sm"
+    eyebrow="Legal"
+    title="Privacy Notice"
+    lead={`How ${site.name} handles the information you share through this website.`}
+    crumbs={[{ label: 'Privacy' }]}
+    watermark="Privacy"
+  />
+  <section class="section section--tight">
+    <div class="container priv-layout">
+      <aside class="priv-aside" aria-label="On this page">
+        <div class="priv-card">
+          <p class="eyebrow">At a glance</p>
+          <p class="priv-updated">Last updated: {updated}</p>
+          <ul class="priv-toc" role="list">
+            {sections.map((s) => (
+              <li><a href={`#${s.id}`}>{s.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+
+      <div class="prose priv-prose">
+        <h2 id="who-we-are">Who we are</h2>
+        <p>
+          This website is run by {site.name}, {fullAddress}. For any privacy question, email
+          <a href={`mailto:${site.email}`}>{site.email}</a> or call <a href={site.phones[0].href}>{site.phones[0].display}</a>.
+        </p>
+
+        <h2 id="what-we-collect">What we collect</h2>
+        <p>We only collect personal information when you choose to send it to us:</p>
+        <ul>
+          <li>
+            <strong>Enquiry form:</strong> your name and phone number (required), and, if you choose to give them, your email address, project
+            location and project requirements. We also record the page you sent the form from, the time, and your IP address, which helps us
+            prevent spam.
+          </li>
+          <li><strong>Phone calls and emails:</strong> whatever you share with us when you call or write.</li>
+        </ul>
+        <p>
+          This website does not use advertising or analytics cookies, and it does not ask you to create an account.
+        </p>
+
+        <h2 id="how-we-use-it">How we use it</h2>
+        <p>
+          We use your details to reply to your enquiry, discuss your project and, if we work together, to carry out that work. We do not sell your
+          information or use it for unrelated marketing.
+        </p>
+
+        <h2 id="storage">How it is sent and stored</h2>
+        <p>
+          The enquiry form sends your details over an encrypted (HTTPS) connection to our web server, which forwards them by email to our team.
+          Enquiries are kept in our business email for as long as needed to respond and to keep records of our projects, and are then deleted. We
+          use temporary records of IP addresses for a short time to limit repeated form submissions.
+        </p>
+
+        <h2 id="third-party">Third-party services</h2>
+        <ul>
+          <li>
+            <strong>Google Maps:</strong> the map on the Contact page loads only after you click “Show map”. Google then receives the information it
+            normally receives when you view a map. The “Get directions” links open Google Maps directly.
+          </li>
+          <li>
+            <strong>Social media:</strong> links to our Facebook, Instagram and LinkedIn pages take you to those services, which have their own
+            privacy policies.
+          </li>
+        </ul>
+
+        <h2 id="your-choices">Your choices</h2>
+        <p>
+          You can ask us what information we hold about you, ask us to correct it, or ask us to delete it, by contacting us using the details
+          above. We will respond within a reasonable time and in line with Indian law, including the Digital Personal Data Protection Act, 2023.
+        </p>
+
+        <h2 id="changes">Changes</h2>
+        <p>If we change how we handle information, we will update this page and the date above.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .priv-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .priv-layout {
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 4rem;
+    }
+    .priv-aside {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+  .priv-card {
+    display: grid;
+    gap: 0.85rem;
+    padding: 1.35rem;
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .priv-updated {
+    font-size: 0.85rem;
+    color: var(--text-2);
+  }
+  .priv-toc {
+    display: grid;
+    gap: 0.35rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--line);
+  }
+  .priv-toc a {
+    display: block;
+    padding: 0.3rem 0.5rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text);
+    transition: background 200ms, color 200ms;
+  }
+  .priv-toc a:hover {
+    background: var(--surface-2);
+    color: var(--gold-text);
+  }
+  .priv-prose > h2:first-child {
+    margin-top: 0;
+  }
+</style>

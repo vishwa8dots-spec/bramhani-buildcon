@@ -1,0 +1,192 @@
+.enq {
+  display: grid;
+  gap: 1.25rem;
+}
+.enq__note {
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+.enq__grid {
+  display: grid;
+  align-items: start;
+  gap: 1.15rem 1.25rem;
+}
+@media (min-width: 640px) {
+  .enq__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .enq__wide {
+    grid-column: 1 / -1;
+  }
+}
+.enq__hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.enq__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+.enq__privacy {
+  font-size: 0.85rem;
+  color: var(--text-2);
+  max-width: 40ch;
+}
+.enq-result {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  padding: 1.25rem 1.35rem;
+  border-radius: var(--radius);
+  outline: none;
+}
+.enq-result--ok {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  background: color-mix(in srgb, var(--success) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
+  gap: 0.9rem;
+}
+.enq-result--ok h3 {
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+  text-transform: none;
+}
+.enq-result__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--success);
+  color: #fff;
+}
+.enq-result--err {
+  background: color-mix(in srgb, var(--danger) 9%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+  color: var(--text);
+}
+.enq-result--err a {
+  font-weight: 600;
+}
+
+/* ---------- Completion meter ---------- */
+.enq__meter {
+  display: grid;
+  gap: 0.45rem;
+}
+.enq__meter-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.enq__meter-top span:last-child {
+  color: var(--gold-text);
+}
+.enq__meter-bar {
+  position: relative;
+  display: block;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--line);
+  overflow: hidden;
+}
+.enq__meter-bar span {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gold-grad);
+  background-size: 200% 100%;
+  transform-origin: left;
+  transition: transform 600ms var(--ease-out);
+  animation: accent-shine 4s linear infinite;
+}
+
+/* ---------- Project type chips ---------- */
+.enq-chips {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.enq-chips legend {
+  padding: 0;
+  margin-bottom: 0.55rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.enq-chips__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.field .enq-chip,
+.enq-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 42px;
+  padding: 0.5rem 1rem 0.5rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 250ms, background 250ms, transform 300ms var(--ease-spring), box-shadow 250ms;
+}
+.enq-chip:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+.enq-chip input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.enq-chip__tick {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  color: transparent;
+  transition: background 250ms, border-color 250ms, color 250ms, transform 300ms var(--ease-spring);
+}
+.enq-chip.is-on {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 14%, var(--surface));
+  box-shadow: 0 8px 20px -12px var(--glow);
+}
+.enq-chip.is-on .enq-chip__tick {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #14181f;
+  transform: scale(1.1);
+}
+.enq-chip:has(input:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.enq-chips[aria-invalid='true'] .enq-chip {
+  border-color: color-mix(in srgb, var(--danger) 60%, transparent);
+}
+.enq__count {
+  justify-self: end;
+  font-size: 0.75rem;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.enq__grid .field { align-content: start; }

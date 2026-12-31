@@ -1,0 +1,117 @@
+---
+/**
+ * Original logo with the four-colour hover.
+ * The PNG stays untouched underneath. A decorative layer masked with the same PNG
+ * cycles through --logo-c1…c4 (set in global.css) while hovered or focused,
+ * plus a one-off diagonal glint. The <a> never moves; only the inner layer lifts.
+ */
+import { site } from '../../data/site';
+interface Props {
+  size?: 'header' | 'footer';
+  current?: boolean;
+}
+const { size = 'header', current = false } = Astro.props;
+const { src, width, height } = site.logo;
+// set inline so the image path resolves against the page (also in a portable build)
+const maskStyle = `-webkit-mask-image:url(${src});mask-image:url(${src})`;
+---
+<a href="/" class:list={['logo', `logo--${size}`]} aria-label={`${site.name} — Home`} aria-current={current ? 'page' : undefined}>
+  <span class="logo__lift">
+    <img src={src} width={width} height={height} alt="" class="logo__img" decoding="async" />
+    <span class="logo__tint" aria-hidden="true" style={maskStyle}></span>
+    <span class="logo__glint" aria-hidden="true" style={maskStyle}></span>
+  </span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    padding-block: 0.35rem;
+    border-radius: 4px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .logo__lift {
+    position: relative;
+    display: block;
+    transition: transform 320ms var(--ease-out), filter 320ms var(--ease-out);
+  }
+  .logo--header .logo__lift {
+    width: clamp(150px, 12vw + 40px, 190px);
+  }
+  .logo--footer .logo__lift {
+    width: 210px;
+  }
+  .logo__img {
+    width: 100%;
+    height: auto;
+  }
+  .logo__tint,
+  .logo__glint {
+    position: absolute;
+    inset: 0;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .logo__tint {
+    background-color: var(--logo-c1);
+    transition: opacity 360ms var(--ease-out);
+  }
+  .logo__glint {
+    background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.95) 50%, transparent 65%) no-repeat;
+    background-size: 250% 100%;
+    background-position: 130% 0;
+  }
+
+  @keyframes logo-cycle {
+    0%, 100% { background-color: var(--logo-c1); }
+    25% { background-color: var(--logo-c2); }
+    50% { background-color: var(--logo-c3); }
+    75% { background-color: var(--logo-c4); }
+  }
+  @keyframes logo-glint {
+    0%, 62% { background-position: 130% 0; opacity: 1; }
+    100% { background-position: -30% 0; opacity: 1; }
+  }
+
+  /* Header logo: colour cycle + glint run continuously, with or without hover */
+  @media (prefers-reduced-motion: no-preference) {
+    .logo--header .logo__tint {
+      opacity: 1;
+      animation: logo-cycle 8s linear infinite;
+    }
+    .logo--header .logo__glint {
+      animation: logo-glint 4.5s var(--ease-in-out) infinite;
+    }
+    .logo:hover .logo__tint,
+    .logo:focus-visible .logo__tint {
+      opacity: 1;
+      animation: logo-cycle 3.2s linear infinite;
+    }
+    .logo:hover .logo__glint,
+    .logo:focus-visible .logo__glint {
+      animation: logo-glint 1.6s var(--ease-in-out) infinite;
+    }
+    .logo:hover .logo__lift,
+    .logo:focus-visible .logo__lift {
+      transform: translateY(-2px) scale(1.02);
+      filter: drop-shadow(0 6px 14px var(--glow));
+    }
+  }
+  .logo:active .logo__lift {
+    filter: brightness(1.18);
+  }
+  /* readable cycle colours on the light theme */
+  :global(html[data-theme='light']) .logo {
+    --logo-c2: #3f6a94;
+    --logo-c3: #c7801a;
+    --logo-c4: #1e293b;
+  }
+</style>

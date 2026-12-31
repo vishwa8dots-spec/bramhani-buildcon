@@ -1,0 +1,36 @@
+---
+import Faq from '../components/ui/Faq.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Loader from '../components/motion/Loader.astro';
+import Hero from '../components/home/Hero.astro';
+import Intro from '../components/home/Intro.astro';
+import ServicesGrid from '../components/home/ServicesGrid.astro';
+import FeaturedWork from '../components/home/FeaturedWork.astro';
+import BuildSequence from '../components/three/BuildSequence.astro';
+import Journey from '../components/home/Journey.astro';
+import Process from '../components/home/Process.astro';
+import Film from '../components/home/Film.astro';
+import Credibility from '../components/home/Credibility.astro';
+import { site } from '../data/site';
+---
+<BaseLayout
+  title="Construction Company in Ahmedabad, Gujarat | Brahmani Buildcon"
+  description={`${site.name}: residential, commercial, hostel / PG and government construction in Ahmedabad and across Gujarat since ${site.foundingYear}. Call ${site.phones[0].display}.`}
+  loader
+>
+  <Loader slot="loader" />
+  <Fragment slot="head">
+    <link rel="preload" as="image" href={site.hero.videoPoster} media="(min-width: 768px)" fetchpriority="high" />
+    <link rel="preload" as="image" href={site.hero.videoPosterMobile} media="(max-width: 767px)" fetchpriority="high" />
+  </Fragment>
+  <Hero />
+  <Intro />
+  <BuildSequence />
+  <Credibility />
+  <Journey />
+  <ServicesGrid />
+  <FeaturedWork />
+  <Process />
+  <Film />
+  <Faq page="home" />
+</BaseLayout>

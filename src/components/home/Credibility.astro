@@ -1,0 +1,186 @@
+---
+import { site } from '../../data/site';
+import { clients } from '../../data/clients';
+interface Props {
+  showStats?: boolean;
+  heading?: string;
+}
+const { showStats = false, heading = "Trusted by Gujarat's Leading Developers and Institutions" } = Astro.props;
+const half = Math.ceil(clients.length / 2);
+const rows = [clients.slice(0, half), clients.slice(half)];
+---
+<section class="section cred" aria-labelledby="cred-title">
+  <div class="container">
+    {
+      showStats && site.stats.length > 0 && (
+        <dl class="cred__stats" data-reveal-group>
+          {site.stats.map((s) => (
+            <div class="cred__stat" data-reveal-item>
+              <dt class="cred__label">{s.label}</dt>
+              <dd class="cred__value">
+                <span data-count={s.value}>{s.value}</span>{s.suffix}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+
+    <div class="section-head section-head--center cred__head">
+      <p class="eyebrow" data-reveal="text">Clients</p>
+      <h2 id="cred-title" data-reveal="heading">{heading}</h2>
+      <p class="lead" data-reveal="text">{clients.length}+ developers, builders and institutions have trusted our teams on site.</p>
+    </div>
+  </div>
+
+  <!-- Accessible list; the moving rows below are decorative copies -->
+  <ul class="sr-only">
+    {clients.map((c) => <li>{c.name}</li>)}
+  </ul>
+  <div class="cred__rows" aria-hidden="true">
+    {
+      rows.map((row, r) => (
+        <div class:list={['marquee', r % 2 && 'marquee--reverse']} style={`--speed:${44 + r * 8}s; --gap:1rem`}>
+          {[0, 1].map(() => (
+            <ul class="marquee__track">
+              {row.map((c) => (
+                <li class="cred__logo">
+                  <img src={c.src} alt="" width="320" height="180" loading="lazy" decoding="async" />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .cred {
+    overflow: clip;
+  }
+  .cred__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.75rem, 1.6vw, 1.4rem);
+    margin-bottom: clamp(2.25rem, 4vw, 3.5rem);
+  }
+  @media (min-width: 900px) {
+    .cred__stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 479px) {
+    .cred__stat {
+      padding: 1.15rem;
+    }
+    .cred__value {
+      font-size: 2rem;
+    }
+    .cred__label {
+      font-size: 0.82rem;
+    }
+  }
+  .cred__stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 1.6rem;
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+  .cred__value {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 1.8rem + 2.4vw, 3.8rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--heading);
+    font-variant-numeric: tabular-nums;
+  }
+  .cred__label {
+    font-size: 0.92rem;
+    color: var(--text-2);
+    max-width: 24ch;
+  }
+  .cred__head {
+    margin-bottom: 2.5rem;
+  }
+  .cred__rows {
+    display: grid;
+    gap: 1rem;
+  }
+  .cred__logo {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: clamp(150px, 14vw, 200px);
+    aspect-ratio: 16 / 9;
+    padding: 0.9rem 1.2rem;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 24px -20px rgba(var(--shadow-rgb), 0.5);
+    transition: transform 450ms var(--ease-out), box-shadow 450ms var(--ease-out), border-color 300ms;
+  }
+  :global(html[data-theme='dark']) .cred__logo {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+  /* animated gold border that runs around the box on hover */
+  .cred__logo::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    padding: 2px;
+    border-radius: inherit;
+    background: conic-gradient(from var(--cl-angle), transparent 0deg, #f0d08f 70deg, #b5852f 140deg, transparent 200deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 300ms;
+  }
+  .cred__logo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: inherit;
+    background: #fff;
+  }
+  .cred__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 450ms var(--ease-out);
+  }
+  .cred__logo:hover {
+    transform: translateY(-5px);
+    border-color: transparent;
+    box-shadow: 0 22px 36px -22px rgba(181, 133, 47, 0.55);
+  }
+  .cred__logo:hover::before {
+    opacity: 1;
+    animation: cl-spin 2.2s linear infinite;
+  }
+  .cred__logo:hover img {
+    transform: scale(1.06);
+  }
+  @property --cl-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+  @keyframes cl-spin {
+    to { --cl-angle: 360deg; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cred__logo:hover::before { animation: none; background: var(--gold-grad); }
+  }
+</style>

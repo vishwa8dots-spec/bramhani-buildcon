@@ -1,0 +1,174 @@
+.mm-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--header-fg);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: border-color var(--t-fast), background-color var(--t-fast);
+}
+.mm-trigger:hover,
+.mm-trigger[aria-expanded='true'] {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+}
+@media (max-width: 379px) {
+  .mm-trigger__text { display: none; }
+  .mm-trigger { padding: 0.35rem; justify-content: center; }
+}
+
+.mm {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+}
+.mm__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 11, 17, 0.6);
+  opacity: 0;
+  transition: opacity 320ms var(--ease-out);
+}
+.mm__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 100%);
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1rem clamp(1.1rem, 5vw, 1.75rem) calc(1.5rem + env(safe-area-inset-bottom));
+  background-color: var(--ink);
+  background-image:
+    linear-gradient(rgba(120, 150, 185, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 150, 185, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--text-on-dark);
+  transform: translateX(100%);
+  transition: transform 320ms var(--ease-out);
+  box-shadow: -30px 0 60px -30px rgba(0, 0, 0, 0.6);
+}
+.mm[data-state='open'] .mm__overlay { opacity: 1; }
+.mm[data-state='open'] .mm__panel { transform: none; }
+
+.mm__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+}
+.mm__title {
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+}
+.mm__close {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--line-dark);
+  color: #faf9f6;
+  transition: border-color var(--t-fast), transform var(--t-med) var(--ease-out);
+}
+.mm__close:hover { border-color: var(--gold); transform: rotate(90deg); }
+
+.mm__list {
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--line-dark);
+}
+.mm__row {
+  border-bottom: 1px solid var(--line-dark);
+  opacity: 0;
+  transform: translateX(16px);
+  transition: opacity 300ms var(--ease-out), transform 360ms var(--ease-out);
+  transition-delay: calc(80ms + var(--i, 0) * 45ms);
+}
+.mm[data-state='open'] .mm__row { opacity: 1; transform: none; }
+.mm__link {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  padding-block: 0.6rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 6vw, 1.8rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: #faf9f6;
+  text-align: left;
+}
+.mm__link svg { color: var(--gold); flex: none; }
+.mm__link.is-active > span:first-child { color: var(--gold-light); }
+.mm__chev { display: grid; transition: transform var(--t-med) var(--ease-out); }
+.mm__link[aria-expanded='true'] .mm__chev { transform: rotate(180deg); }
+.mm__sub {
+  list-style: none;
+  padding: 0 0 0.75rem 0.25rem;
+}
+.mm__sublink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding-inline: 0.75rem;
+  border-left: 1px solid var(--gold);
+  color: var(--text-on-dark);
+  font-weight: 500;
+}
+.mm__sublink svg { color: var(--gold); opacity: 0.7; }
+.mm__sublink[aria-current='page'] { color: var(--gold-light); }
+
+.mm__contact {
+  display: grid;
+  gap: 0.25rem;
+}
+.mm__contact-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  color: var(--text-on-dark);
+  font-weight: 500;
+}
+.mm__contact-link svg { color: var(--gold); flex: none; }
+.mm__email { overflow-wrap: anywhere; }
+
+.mm__social {
+  display: flex;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+}
+.mm__social a {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--line-dark);
+  color: var(--text-on-dark);
+}
+.mm__social a:hover { border-color: var(--gold); color: var(--gold-light); }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .mm__link { min-height: 48px; font-size: 1.5rem; }
+  .mm__panel { gap: 1rem; }
+}

@@ -1,0 +1,77 @@
+---
+/**
+ * Renders a Media item.
+ * - responsive items → <picture> with AVIF / WebP / JPEG at every generated width
+ * - plain items → <img> with intrinsic width/height from the media manifest
+ * Renders and scale models get a visible label so they are never mistaken for site photos.
+ */
+import type { Media } from '../../data/types';
+import { responsiveWidths, sizeOf } from '../../lib/media';
+import { mediaLabel } from '../../data/projects';
+
+interface Props {
+  media: Media;
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+  imgClass?: string;
+  label?: boolean;
+  /** Override alt (e.g. '' when decorative) */
+  alt?: string;
+  ratio?: string;
+  reveal?: boolean;
+}
+const { media, sizes = '100vw', eager = false, class: className, imgClass, label = true, alt, ratio, reveal = true } = Astro.props;
+const altText = alt ?? media.alt;
+const style = ratio ? `aspect-ratio:${ratio}` : undefined;
+const imgStyle = media.position ? `object-position:${media.position}` : undefined;
+const tag = label ? mediaLabel(media) : null;
+
+let widths: number[] = [];
+let size = { width: 1200, height: 800 };
+if (media.responsive) {
+  widths = responsiveWidths(media.src);
+  size = sizeOf(`${media.src}-${widths[widths.length - 1]}.webp`);
+} else {
+  size = sizeOf(media.src);
+}
+const set = (ext: string) => widths.map((w) => `${media.src}-${w}.${ext} ${w}w`).join(', ');
+const largest = widths[widths.length - 1];
+---
+<div class:list={['media', className]} style={style} data-reveal={reveal ? 'image' : undefined}>
+  {
+    media.responsive && widths.length ? (
+      <picture>
+        <source type="image/avif" srcset={set('avif')} sizes={sizes} />
+        <source type="image/webp" srcset={set('webp')} sizes={sizes} />
+        <img
+          src={`${media.src}-${largest}.jpg`}
+          srcset={set('jpg')}
+          sizes={sizes}
+          width={size.width}
+          height={size.height}
+          alt={altText}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding={eager ? 'sync' : 'async'}
+          fetchpriority={eager ? 'high' : undefined}
+          class={imgClass}
+          style={imgStyle}
+        />
+      </picture>
+    ) : (
+      <img
+        src={media.src}
+        width={size.width}
+        height={size.height}
+        alt={altText}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchpriority={eager ? 'high' : undefined}
+        class={imgClass}
+        style={imgStyle}
+      />
+    )
+  }
+  {tag && <span class="media-label">{tag}</span>}
+  <slot />
+</div>

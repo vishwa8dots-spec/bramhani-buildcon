@@ -1,0 +1,431 @@
+---
+import Faq from '../ui/Faq.astro';
+import type { FaqPage } from '../../data/faqs';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../layout/PageHero.astro';
+import ProjectCard from './ProjectCard';
+import Button from '../ui/Button.astro';
+import TextLink from '../ui/TextLink.astro';
+import Icon from '../ui/Icon.astro';
+import { categories, categoryBySlug, projectsIn, type CategorySlug } from '../../data/projects';
+import { services } from '../../data/services';
+import { toCard } from '../../lib/cards';
+import type { Media } from '../../data/types';
+
+interface Props {
+  slug: CategorySlug;
+  heroImage?: Media;
+}
+const { slug, heroImage } = Astro.props;
+const cat = categoryBySlug[slug];
+const list = projectsIn(slug).map(toCard);
+const service = services.find((s) => s.slug === cat.serviceSlug)!;
+const image = heroImage ?? service.image;
+const lower = slug === 'hostel-pg' ? 'hostel and PG' : cat.label.toLowerCase();
+const others = categories.filter((c) => c.slug !== slug);
+const iconFor: Record<string, string> = {
+  residential: 'home',
+  commercial: 'office',
+  'hostel-pg': 'bed',
+  government: 'columns',
+};
+---
+<BaseLayout title={cat.metaTitle} description={cat.metaDescription} image={list[0]?.image.src}>
+  <PageHero
+    eyebrow={list.length ? `${list.length} ${list.length === 1 ? 'project' : 'projects'}` : 'Coming soon'}
+    title={cat.title}
+    lead={cat.intro}
+    image={image}
+    crumbs={[{ label: 'Projects', href: '/projects/' }, { label: cat.label }]}
+  />
+
+  <section class="section section--tight" aria-labelledby="cat-list-title">
+    <div class="container">
+      <div class="cat-list__head">
+        <p class="eyebrow" data-reveal="text">{list.length ? 'Project showcase' : 'Under construction'}</p>
+        <h2 id="cat-list-title" class="cat-h2" data-reveal="heading">{list.length ? `${cat.label} Buildings We Have Constructed` : `${cat.label} Projects Coming Soon`}</h2>
+      </div>
+      {
+        list.length > 0 ? (
+          <div class="pgrid" data-reveal-group>
+            {list.map((p) => (
+              <ProjectCard project={p} />
+            ))}
+          </div>
+        ) : (
+          <div class="uc" data-reveal-item>
+            <div class="uc__stripe" aria-hidden="true" />
+            <div class="uc__body">
+              <span class="uc__badge">
+                <i aria-hidden="true" />
+                Page under construction
+              </span>
+              <h3 class="uc__title">Our {cat.label} portfolio is being built</h3>
+              <p class="muted measure">
+                We are preparing photographs, floor plans and details of our {lower} buildings for this page. Until it goes
+                live, our team can walk you through comparable projects and explain how we would plan, build and hand over yours.
+              </p>
+              <div class="uc__progress" role="img" aria-label="Page about 70% ready">
+                <span class="uc__bar"><span /></span>
+                <small>Showcase about 70% ready</small>
+              </div>
+              <ul class="uc__list" role="list">
+                <li>
+                  <Icon name="bed" size={18} />
+                  <span><strong>Student hostels</strong> with planned room blocks, mess and common areas</span>
+                </li>
+                <li>
+                  <Icon name="office" size={18} />
+                  <span><strong>Corporate PGs</strong> close to business districts, ready to operate</span>
+                </li>
+                <li>
+                  <Icon name="home" size={18} />
+                  <span><strong>Co-living buildings</strong> with shared amenities and efficient layouts</span>
+                </li>
+                <li>
+                  <Icon name="check" size={18} />
+                  <span><strong>Turnkey option</strong> covering interiors, furniture and setup</span>
+                </li>
+              </ul>
+            </div>
+            <div class="btn-row btn-row--stack">
+              <Button href={`/contact-us/?type=${encodeURIComponent(service.enquiryType)}#enquiry`} variant="primary" arrow>
+                Ask about {lower} work
+              </Button>
+              <Button href="/projects/" variant="outline">
+                View All Projects
+              </Button>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section section--concrete" aria-labelledby="cat-service-title">
+    <div class="container">
+      <div class="cat-service-card">
+        <div class="cat-service__head">
+          <p class="eyebrow">Related service</p>
+          <h2 id="cat-service-title">{service.title}</h2>
+          <p class="cat-service__short">{service.short}</p>
+          <div class="btn-row btn-row--stack">
+            <Button href={`/contact-us/?type=${encodeURIComponent(service.enquiryType)}#enquiry`} variant="primary" arrow>
+              Discuss a {lower} project
+            </Button>
+            <TextLink href={`/services/#${service.slug}`} underlined>Full service scope</TextLink>
+          </div>
+        </div>
+        <div class="cat-service__body">
+          <div class="flow">
+            {service.body.map((p) => <p class="muted">{p}</p>)}
+          </div>
+          <ul class="cat-covers" role="list">
+            {
+              service.covers.map((c) => (
+                <li>
+                  <Icon name="check" size={18} />
+                  <span>{c}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="section section--tight" aria-label="Other project categories">
+    <div class="container cat-others">
+      <div class="section-head section-head--split cat-others__head">
+        <div>
+          <p class="eyebrow">Explore other categories</p>
+          <h2 class="cat-others__title">More Across Our Portfolio</h2>
+        </div>
+        <div>
+          <TextLink href="/projects/" underlined>View all {projectsIn('residential').length + projectsIn('commercial').length + projectsIn('hostel-pg').length + projectsIn('government').length} projects</TextLink>
+        </div>
+      </div>
+      <ul class="cat-others__grid" role="list">
+        {
+          others.map((c) => (
+            <li>
+              <a href={c.href} class="cat-other-card" data-spotlight>
+                <span class="cat-other-card__ico" aria-hidden="true"><Icon name={iconFor[c.slug] ?? 'bricks'} size={20} /></span>
+                <div>
+                  <strong>{c.label}</strong>
+                  <small>{projectsIn(c.slug).length} {projectsIn(c.slug).length === 1 ? 'project' : 'projects'}</small>
+                </div>
+                <span class="cat-other-card__go" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href="/projects/" class="cat-other-card cat-other-card--all" data-spotlight>
+            <span class="cat-other-card__ico" aria-hidden="true"><Icon name="plan" size={20} /></span>
+            <div>
+              <strong>All Projects</strong>
+              <small>Filter full portfolio</small>
+            </div>
+            <span class="cat-other-card__go" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+  <Faq page={slug as FaqPage} />
+
+</BaseLayout>
+
+<style>
+  /* ---------- Under construction (category with no projects yet) ---------- */
+  .uc {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    padding-top: calc(clamp(1.5rem, 4vw, 3rem) + 10px);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .uc__stripe {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 10px;
+    background: repeating-linear-gradient(-45deg, var(--gold) 0 14px, #14181f 14px 28px);
+    background-size: 40px 10px;
+    animation: uc-stripe 1.6s linear infinite;
+  }
+  @keyframes uc-stripe {
+    to { background-position: 40px 0; }
+  }
+  .uc__body {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .uc__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+    background: color-mix(in srgb, var(--gold) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  }
+  .uc__badge i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: uc-pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes uc-pulse {
+    50% { opacity: 0.3; transform: scale(0.7); }
+  }
+  .uc__title {
+    font-size: clamp(1.3rem, 1.1rem + 1vw, 1.9rem);
+    margin: 0;
+  }
+  .uc__progress {
+    display: grid;
+    gap: 0.4rem;
+    width: min(100%, 420px);
+  }
+  .uc__progress small {
+    font-size: 0.8rem;
+    color: var(--text-2);
+  }
+  .uc__bar {
+    display: block;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .uc__bar span {
+    display: block;
+    width: 70%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--gold-grad, var(--gold));
+  }
+  .uc__list {
+    list-style: none;
+    padding: 0;
+    margin: 0.25rem 0 0;
+    display: grid;
+    gap: 0.75rem 1.5rem;
+    width: 100%;
+  }
+  @media (min-width: 768px) {
+    .uc__list {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .uc__list li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    font-size: 0.95rem;
+    color: var(--text-2);
+  }
+  .uc__list strong {
+    color: var(--heading);
+    font-weight: 600;
+  }
+  .uc__list :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--gold-text);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .uc__stripe,
+    .uc__badge i {
+      animation: none;
+    }
+  }
+  .cat-list__head {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .cat-list__head .cat-h2 {
+    margin-bottom: 0;
+  }
+  .cat-service-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.75rem, 3vw, 3.5rem);
+    padding: clamp(1.35rem, 3vw, 2.75rem);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .cat-service-card {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+  .cat-service__head {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .cat-service__short {
+    font-family: var(--font-display);
+    font-weight: 500;
+    color: var(--heading);
+  }
+  .cat-service__body {
+    display: grid;
+    gap: 1.35rem;
+  }
+  .cat-covers {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.65rem 1.25rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  @media (min-width: 640px) {
+    .cat-covers {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .cat-covers li {
+    display: flex;
+    gap: 0.5rem;
+    font-weight: 500;
+    font-size: 0.94rem;
+  }
+  .cat-covers :global(svg) {
+    color: var(--gold-text);
+    margin-top: 0.2rem;
+    flex: none;
+  }
+  .cat-others {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .cat-others__head {
+    margin-bottom: 0;
+  }
+  .cat-others__title {
+    font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+    margin-top: 0.5rem;
+  }
+  .cat-others__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 0.9rem;
+  }
+  .cat-other-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    transition: transform 350ms var(--ease-out), border-color 250ms, box-shadow 350ms;
+  }
+  .cat-other-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold);
+    box-shadow: var(--shadow-lg);
+  }
+  .cat-other-card__ico {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--gold-text);
+    border: 1px solid var(--line);
+  }
+  .cat-other-card--all .cat-other-card__ico {
+    background: var(--inverse);
+    color: var(--gold);
+    border-color: transparent;
+  }
+  .cat-other-card strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--heading);
+  }
+  .cat-other-card small {
+    font-size: 0.8rem;
+    color: var(--text-2);
+  }
+  .cat-other-card__go {
+    margin-left: auto;
+    color: var(--text-2);
+    transition: transform 300ms var(--ease-out), color 250ms;
+  }
+  .cat-other-card:hover .cat-other-card__go {
+    transform: translateX(4px);
+    color: var(--gold-text);
+  }
+</style>

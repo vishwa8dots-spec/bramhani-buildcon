@@ -1,0 +1,295 @@
+---
+/**
+ * "From the site": an editorial split, deliberately different from the dark footer CTA card.
+ * Copy and a short site log on one side, a layered collage of our own site photographs on the
+ * other (each layer drifts at its own speed on scroll). When site.film.video is set, a Play
+ * button opens the video dialog.
+ */
+import { site } from '../../data/site';
+import Picture from '../ui/Picture.astro';
+import TextLink from '../ui/TextLink.astro';
+import VideoDialog from '../projects/VideoDialog';
+
+const big = {
+  src: '/media/site/site-photo-curved-facade-01',
+  responsive: true,
+  alt: 'Brahmani Buildcon building with a curved plaster façade, recessed windows and a new boundary wall, seen from the site approach road',
+  kind: 'photo' as const,
+  position: '50% 30%',
+};
+const small1 = { src: '/media/site/site-photo-mosaic-facade-01', responsive: true, alt: 'Residential tower with a multi-coloured mosaic tile façade', kind: 'photo' as const, position: '50% 40%' };
+const small2 = { src: '/media/site/site-photo-shopfront-building-01', responsive: true, alt: 'Completed building with ground-floor shopfronts', kind: 'photo' as const, position: '50% 50%' };
+const log = [
+  { k: 'Foundation', v: 'Setting out, footings and plinth checked by our own engineers.' },
+  { k: 'Frame & façade', v: 'RCC frame, masonry and plaster built by our site teams.' },
+  { k: 'Handover', v: 'Boundary walls, landscaping and finishing, photographed as completed.' },
+];
+const stamp = 'PHOTOGRAPHED ON OUR SITES • BRAHMANI BUILDCON • ';
+const { film } = site;
+---
+<section class="section fsite" data-fsite aria-labelledby="film-title">
+  <div class="fsite__bg gridlines" aria-hidden="true"></div>
+  <div class="container fsite__grid">
+    <div class="fsite__copy">
+      <p class="eyebrow" data-reveal="text">{film.video ? 'Construction film' : 'From the site'}</p>
+      <h2 id="film-title" data-reveal="heading">{film.video ? film.title : <>Finished Buildings, <span class="accent">Not Just Drawings</span></>}</h2>
+      <p class="lead" data-reveal="text">
+        Every photograph on this website comes from our own sites: buildings our teams have taken from foundation to finished façade.
+      </p>
+      <ol class="fsite__log" role="list" data-reveal-group>
+        {
+          log.map((l, i) => (
+            <li data-reveal-item>
+              <span class="fsite__log-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <strong>{l.k}</strong>
+                <span>{l.v}</span>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="fsite__actions" data-reveal="text">
+        {
+          film.video ? (
+            <VideoDialog client:visible src={film.video} poster={`${big.src}-960.jpg`} title={film.title} captions={film.captions} />
+          ) : (
+            <TextLink href="/projects/" underlined>See the full project portfolio</TextLink>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="fsite__collage" aria-label="Site photographs">
+      <figure class="fsite__shot fsite__shot--big" data-depth="0.06">
+        <Picture media={big} sizes="(min-width: 1024px) 34vw, 80vw" ratio="4 / 5" label={false} reveal={false} />
+      </figure>
+      <figure class="fsite__shot fsite__shot--a" data-depth="-0.1">
+        <Picture media={small1} sizes="(min-width: 1024px) 18vw, 45vw" ratio="1 / 1" label={false} reveal={false} />
+      </figure>
+      <figure class="fsite__shot fsite__shot--b" data-depth="0.14">
+        <Picture media={small2} sizes="(min-width: 1024px) 18vw, 45vw" ratio="4 / 3" label={false} reveal={false} />
+      </figure>
+      <span class="fsite__stamp" aria-hidden="true">
+        <svg viewBox="0 0 200 200">
+          <defs><path id="fsite-ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+          <text><textPath href="#fsite-ring">{stamp}</textPath></text>
+        </svg>
+        <b>{site.foundingYear}</b>
+      </span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fsite {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--paper);
+  }
+  .fsite__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    -webkit-mask-image: radial-gradient(ellipse 60% 70% at 75% 50%, #000 20%, transparent 75%);
+    mask-image: radial-gradient(ellipse 60% 70% at 75% 50%, #000 20%, transparent 75%);
+  }
+  .fsite__grid {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  @media (min-width: 1024px) {
+    .fsite__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+  }
+  .fsite__copy {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+  .fsite__log {
+    display: grid;
+    gap: 0;
+    width: 100%;
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .fsite__log li {
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    padding-block: 0.95rem;
+    border-bottom: 1px solid var(--line);
+    transition: background-color 400ms, padding 400ms var(--ease-out);
+  }
+  .fsite__log li:hover {
+    padding-left: 0.6rem;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 10%, transparent), transparent);
+  }
+  .fsite__log .fsite__log-n {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.85rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--gold-text);
+    background: color-mix(in srgb, var(--gold) 8%, transparent);
+    transition: background 400ms, color 400ms;
+  }
+  .fsite__log li:hover .fsite__log-n {
+    background: var(--gold-grad);
+    color: #14181f;
+    border-color: transparent;
+  }
+  .fsite__log strong {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--heading);
+  }
+  .fsite__log div > span {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--text-2);
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+  .fsite__actions {
+    margin-top: 0.4rem;
+  }
+
+  /* ---------- Collage ---------- */
+  .fsite__collage {
+    position: relative;
+    padding: 6% 0 10% 8%;
+  }
+  .fsite__shot {
+    margin: 0;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    will-change: transform;
+  }
+  .fsite__shot :global(.media) {
+    border-radius: 0;
+  }
+  .fsite__shot :global(img) {
+    transition: transform 1.2s var(--ease-out);
+  }
+  .fsite__shot:hover :global(img) {
+    transform: scale(1.06);
+  }
+  .fsite__shot--big {
+    width: 66%;
+    border-radius: 140px var(--radius-xl) var(--radius-xl) var(--radius-xl);
+  }
+  .fsite__shot--a {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 38%;
+    border: 6px solid var(--paper);
+  }
+  .fsite__shot--b {
+    position: absolute;
+    right: 6%;
+    bottom: 0;
+    width: 44%;
+    border: 6px solid var(--paper);
+  }
+  .fsite__stamp {
+    position: absolute;
+    left: 0;
+    bottom: 4%;
+    display: grid;
+    place-items: center;
+    width: clamp(96px, 11vw, 132px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--inverse);
+    color: var(--gold-light);
+    box-shadow: 0 18px 40px -18px rgba(var(--shadow-rgb), 0.6);
+  }
+  .fsite__stamp svg {
+    position: absolute;
+    inset: 6%;
+    animation: spin 18s linear infinite;
+  }
+  .fsite__stamp text {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 2.4px;
+    fill: currentColor;
+  }
+  .fsite__stamp b {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 0.8rem + 0.6vw, 1.25rem);
+    color: var(--inverse-fg);
+  }
+  .fsite__tag {
+    position: absolute;
+    left: 30%;
+    top: 2%;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 82%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--heading);
+    animation: fsite-bob 5s ease-in-out infinite;
+  }
+  .fsite__tag i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 25%, transparent);
+  }
+  @keyframes fsite-bob {
+    50% { translate: 0 -8px; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    gsap.registerPlugin(ScrollTrigger);
+    document.querySelectorAll<HTMLElement>('[data-fsite]').forEach((sec) => {
+      // each photo layer drifts at its own speed
+      sec.querySelectorAll<HTMLElement>('[data-depth]').forEach((el) => {
+        const d = parseFloat(el.dataset.depth || '0');
+        gsap.fromTo(el, { yPercent: d * 100 }, { yPercent: -d * 100, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+      });
+      // photos open with a clip reveal
+      gsap.from(sec.querySelectorAll('.fsite__shot'), {
+        clipPath: 'inset(100% 0 0 0 round 28px)',
+        duration: 1.2,
+        ease: 'power3.out',
+        stagger: 0.15,
+        clearProps: 'clipPath',
+        scrollTrigger: { trigger: sec, start: 'top 75%' },
+      });
+    });
+  }
+</script>

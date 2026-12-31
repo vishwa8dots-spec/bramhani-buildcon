@@ -1,0 +1,312 @@
+---
+/**
+ * Floating social button, fixed to the bottom-left corner.
+ * Hover (mouse) or click / tap fans four icons out around it in a quarter-circle arc:
+ * Instagram, Facebook and LinkedIn open the company pages (from site.social), WhatsApp
+ * opens a chat with the office number. Escape, a click outside or choosing an icon closes it.
+ */
+import { site } from '../../data/site';
+
+const social = Object.fromEntries(site.social.map((s) => [s.icon, s.href])) as Record<string, string>;
+const wa = site.phones[0].e164.replace('+', '');
+
+const items = [
+  {
+    id: 'whatsapp',
+    label: 'WhatsApp',
+    href: `https://wa.me/${wa}?text=${encodeURIComponent(`Hello ${site.name}, I would like to discuss a construction project.`)}`,
+    bg: '#25d366',
+    svg: '<path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/>',
+  },
+  {
+    id: 'instagram',
+    label: 'Instagram',
+    href: social.instagram,
+    bg: 'radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%)',
+    svg: '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>',
+  },
+  {
+    id: 'facebook',
+    label: 'Facebook',
+    href: social.facebook,
+    bg: '#1877f2',
+    svg: '<path fill="currentColor" d="M13.5 21.9v-7.4H16l.4-2.9h-2.9V9.8c0-.8.2-1.4 1.4-1.4h1.6V5.8c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.1H7.8v2.9h2.6v7.4h3.1Z"/>',
+  },
+  {
+    id: 'linkedin',
+    label: 'LinkedIn',
+    href: social.linkedin,
+    bg: '#0a66c2',
+    svg: '<path fill="currentColor" d="M6.9 8.8H3.8V20h3.1V8.8ZM5.3 3.9a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM20.2 13.6c0-3-.6-5-4-5-1.6 0-2.7.9-3.2 1.7V8.8H10V20h3.1v-5.5c0-1.5.3-2.9 2.1-2.9 1.8 0 1.8 1.7 1.8 3V20h3.2v-6.4Z"/>',
+  },
+].filter((i) => i.href);
+
+// spread the icons over a quarter circle: straight up (-90°) round to straight right (0°)
+const n = items.length;
+const placed = items.map((it, i) => {
+  const deg = -90 + (n > 1 ? (90 * i) / (n - 1) : 45);
+  const rad = (deg * Math.PI) / 180;
+  return { ...it, i, x: Math.cos(rad).toFixed(3), y: Math.sin(rad).toFixed(3) };
+});
+---
+<div class="share" data-share>
+  <ul class="share__list" id="share-list" role="list" aria-label="Brahmani Buildcon on social media">
+    {
+      placed.map((t) => (
+        <li class="share__item" style={`--x:${t.x}; --y:${t.y}; --i:${t.i}; --bg:${t.bg}`}>
+          <a class="share__link" href={t.href} target="_blank" rel="noopener" aria-label={`${t.label} (opens in a new tab)`} tabindex="-1">
+            <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" set:html={t.svg} />
+            <span class="share__tip">{t.label}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <button type="button" class="share__toggle" aria-expanded="false" aria-controls="share-list" aria-label="Open social links" data-share-toggle>
+    <span class="share__ring" aria-hidden="true"></span>
+    <svg class="share__ico share__ico--share" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="5" r="2.6" /><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="19" r="2.6" />
+        <path d="m8.3 13.3 7.4 4.4M15.7 6.3l-7.4 4.4" />
+      </g>
+    </svg>
+    <svg class="share__ico share__ico--close" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+    </svg>
+  </button>
+</div>
+
+<style>
+  .share {
+    --size: 58px;
+    --item: 48px;
+    --r: 114px; /* arc radius, centre to centre */
+    position: fixed;
+    left: max(1.25rem, env(safe-area-inset-left));
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    z-index: 400;
+    width: var(--size);
+    height: var(--size);
+  }
+  @media (max-width: 599px) {
+    .share {
+      --size: 52px;
+      --item: 44px;
+      --r: 102px;
+      left: max(0.9rem, env(safe-area-inset-left));
+      bottom: max(0.9rem, env(safe-area-inset-bottom));
+    }
+  }
+  /* invisible quarter-circle pad so the pointer can travel from the button to the icons */
+  .share::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: calc(var(--r) + var(--size));
+    height: calc(var(--r) + var(--size));
+    border-top-right-radius: 100%;
+    pointer-events: none;
+  }
+  .share.is-open::before {
+    pointer-events: auto;
+  }
+
+  /* ---- main button ---- */
+  .share__toggle {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    color: #14181f;
+    background: var(--gold-grad);
+    background-size: 220% 100%;
+    box-shadow:
+      0 14px 30px -12px rgba(138, 100, 32, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    transition: transform 380ms var(--ease-spring), background-position 700ms var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .share__toggle:hover,
+  .share.is-open .share__toggle {
+    background-position: 100% 0;
+  }
+  .share.is-open .share__toggle {
+    transform: rotate(-8deg) scale(0.94);
+  }
+  .share__toggle:active {
+    transform: scale(0.9);
+  }
+  .share__ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: share-pulse 2.6s ease-out infinite;
+  }
+  @keyframes share-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(201, 154, 72, 0.55); }
+    75%, 100% { box-shadow: 0 0 0 16px rgba(201, 154, 72, 0); }
+  }
+  .share.is-open .share__ring {
+    animation: none;
+  }
+  .share__ico {
+    grid-area: 1 / 1;
+    transition: transform 450ms var(--ease-spring), opacity 250ms;
+  }
+  .share__ico--close {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.4);
+  }
+  .share.is-open .share__ico--share {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.4);
+  }
+  .share.is-open .share__ico--close {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---- arc of icons ---- */
+  .share__list {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    pointer-events: none;
+  }
+  .share__item {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--item);
+    height: var(--item);
+    margin: calc(var(--item) / -2) 0 0 calc(var(--item) / -2);
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2) rotate(-120deg);
+    transition:
+      opacity 200ms var(--ease-out) calc((3 - var(--i)) * 35ms),
+      transform 320ms var(--ease-out) calc((3 - var(--i)) * 35ms);
+  }
+  .share.is-open .share__item {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(calc(var(--x) * var(--r)), calc(var(--y) * var(--r))) scale(1) rotate(0deg);
+    /* each icon springs out along the arc, one after another */
+    transition:
+      opacity 280ms var(--ease-out) calc(var(--i) * 70ms),
+      transform 620ms var(--ease-spring) calc(var(--i) * 70ms);
+  }
+  .share__link {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--bg);
+    box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    transition: transform 300ms var(--ease-spring), box-shadow 300ms;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .share__link:hover,
+  .share__link:focus-visible {
+    transform: scale(1.16);
+    box-shadow: 0 16px 28px -10px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(255, 255, 255, 0.85), 0 0 0 6px rgba(201, 154, 72, 0.6);
+  }
+  .share__link:focus-visible {
+    outline: none;
+  }
+  .share__tip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.55rem);
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    background: var(--inverse);
+    color: var(--inverse-fg);
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: 0 10px 20px -12px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transform: translate(-50%, 6px);
+    transition: opacity 200ms, transform 300ms var(--ease-out);
+    pointer-events: none;
+  }
+  .share__link:hover .share__tip,
+  .share__link:focus-visible .share__tip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .share__ring {
+      animation: none;
+    }
+  }
+  @media print {
+    .share {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-share]');
+  if (root) {
+    const toggle = root.querySelector<HTMLButtonElement>('[data-share-toggle]')!;
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('.share__link')];
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    let pinned = false; // opened by click / tap: stays open until closed
+    let closeTimer = 0;
+
+    function setOpen(open: boolean) {
+      root!.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close social links' : 'Open social links');
+      links.forEach((l) => (l.tabIndex = open ? 0 : -1));
+      if (!open) pinned = false;
+    }
+    const isOpen = () => root.classList.contains('is-open');
+
+    toggle.addEventListener('click', () => {
+      if (isOpen() && pinned) return setOpen(false);
+      pinned = true;
+      setOpen(true);
+    });
+
+    // hover to open with a mouse; a short grace period covers the gaps between icons
+    root.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || !canHover.matches) return;
+      clearTimeout(closeTimer);
+      setOpen(true);
+    });
+    root.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse' || pinned) return;
+      closeTimer = window.setTimeout(() => setOpen(false), 350);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (isOpen() && !root.contains(e.target as Node)) setOpen(false);
+    });
+    root.addEventListener('focusout', (e) => {
+      if (e.relatedTarget && !root.contains(e.relatedTarget as Node)) setOpen(false);
+    });
+    links.forEach((l) => l.addEventListener('click', () => setTimeout(() => setOpen(false), 150)));
+  }
+</script>

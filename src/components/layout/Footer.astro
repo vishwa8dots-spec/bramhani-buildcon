@@ -1,0 +1,966 @@
+---
+import { site, fullAddress } from '../../data/site';
+import { services } from '../../data/services';
+import { categories } from '../../data/projects';
+import Logo from './Logo.astro';
+import Icon from '../ui/Icon.astro';
+import Button from '../ui/Button.astro';
+import Picture from '../ui/Picture.astro';
+
+interface Props {
+  /** Show the enquiry invitation above the footer grid */
+  cta?: boolean;
+}
+const { cta = true } = Astro.props;
+const year = new Date().getFullYear();
+// Highlight the footer link for the page being viewed
+const here = Astro.url.pathname.replace(/\/?$/, "/");
+const isActive = (href: string) => {
+  const p = href.split("#")[0];
+  if (p === "/") return here === "/";
+  if (p === "/projects/") return here === p || here.startsWith("/projects/");
+  if (p === "/blogs/") return here.startsWith("/blogs/");
+  return here === p;
+};
+const cur = (href: string) => (isActive(href) ? "page" : undefined);
+const siteLinks = [
+  { label: 'Home', href: '/' },
+  { label: 'About Us', href: '/about-us/' },
+  { label: 'Leadership', href: '/leadership/' },
+  { label: 'Services', href: '/services/' },
+  { label: 'Projects', href: '/projects/' },
+  { label: 'Blogs', href: '/blogs/' },
+  { label: 'Contact', href: '/contact-us/' },
+];
+const waNumber = site.phones[0].e164.replace('+', '');
+const waSvg = '<path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/>';
+// Wordmark variants: one line on wide screens, two lines on phones
+const marks = [
+  { cls: 'wordmark__one', id: 1, w: 1600, h: 200, lines: [{ t: 'BRAHMANI BUILDCON', y: 175 }] },
+  { cls: 'wordmark__two', id: 2, w: 800, h: 400, lines: [{ t: 'BRAHMANI', y: 175 }, { t: 'BUILDCON', y: 375 }] },
+];
+const sparks = [6, 14, 23, 31, 42, 50, 58, 67, 76, 84, 93];
+---
+<footer class="footer">
+  {
+    cta && (
+      <section class="footer-cta" aria-labelledby="footer-cta-title">
+        <div class="container">
+          <div class="footer-cta__card">
+            <Picture
+              media={{ src: '/media/site/site-photo-curved-facade-01', responsive: true, alt: '', kind: 'photo', position: '50% 35%' }}
+              alt=""
+              class="footer-cta__bg"
+              sizes="100vw"
+              reveal={false}
+              label={false}
+            />
+            <div class="footer-cta__inner">
+              <div class="footer-cta__copy">
+                <p class="eyebrow" data-reveal="text">Start a conversation</p>
+                <h2 id="footer-cta-title" data-reveal="heading">
+                  Let’s Discuss Your <span class="accent">Project</span>
+                </h2>
+                <p class="footer-cta__lead" data-reveal="text">Share your site and timeline. We will reply with the next steps.</p>
+              </div>
+              <div class="footer-cta__actions" data-reveal="text">
+                <Button href="/contact-us/#enquiry" variant="primary" size="lg" arrow>Discuss Your Project</Button>
+                <div class="footer-cta__quick">
+                  <a href={site.phones[0].href} class="footer-cta__icon" aria-label="Call us">
+                    <Icon name="phone" size={19} />
+                    <span>Call</span>
+                  </a>
+                  <a href={`https://wa.me/${waNumber}`} class="footer-cta__icon footer-cta__icon--wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp (opens in a new tab)">
+                    <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" set:html={waSvg} />
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <div class="footer-main band-ink">
+    <div class="footer-marquee" aria-hidden="true">
+      <div class="marquee" style="--speed:36s; --gap:2.5rem">
+        {
+          [0, 1].map(() => (
+            <div class="marquee__track">
+              <span>Building Gujarat since {site.foundingYear}</span>
+              <span class="footer-marquee__star">✦</span>
+              <span class="footer-marquee__solid">Brahmani Buildcon</span>
+              <span class="footer-marquee__star">✦</span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <Logo size="footer" />
+          <p class="footer-summary">
+            Construction company in Ahmedabad, building residential, commercial, hostel / PG and government projects across Gujarat since {site.foundingYear}.
+          </p>
+          <ul class="footer-social" role="list">
+            {
+              site.social.map((s) => (
+                <li>
+                  <a href={s.href} target="_blank" rel="noopener" aria-label={`${s.label} (opens in a new tab)`}>
+                    <Icon name={s.icon} size={19} />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <nav class="footer-col" aria-labelledby="f-site">
+          <p id="f-site" class="footer-title">Website</p>
+          <ul role="list">
+            {
+              siteLinks.map((l) => (
+                <li>
+                  <a href={l.href} class="flink" aria-current={cur(l.href)}>
+                    <Icon name="arrow" size={15} class="flink__arrow" />
+                    <span>{l.label}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <nav class="footer-col" aria-labelledby="f-services">
+          <p id="f-services" class="footer-title">Services</p>
+          <ul role="list">
+            {
+              services.map((s) => (
+                <li>
+                  <a href={`/services/#${s.slug}`} class="flink">
+                    <Icon name="arrow" size={15} class="flink__arrow" />
+                    <span>{s.title}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <nav class="footer-col" aria-labelledby="f-projects">
+          <p id="f-projects" class="footer-title">Projects</p>
+          <ul role="list">
+            {
+              categories.map((c) => (
+                <li>
+                  <a href={c.href} class="flink" aria-current={cur(c.href)}>
+                    <Icon name="arrow" size={15} class="flink__arrow" />
+                    <span>{c.label}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class="footer-contact" data-spotlight>
+          <p class="footer-title">Contact</p>
+          <ul role="list">
+            {
+              site.phones.map((p) => (
+                <li>
+                  <a href={p.href} class="fcontact">
+                    <span class="fcontact__ico"><Icon name="phone" size={17} /></span>
+                    <span>{p.display}</span>
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a href={`mailto:${site.email}`} class="fcontact fcontact--mail">
+                <span class="fcontact__ico"><Icon name="mail" size={17} /></span>
+                <span>{site.email}</span>
+              </a>
+            </li>
+            <li>
+              <a href={site.directionsUrl} target="_blank" rel="noopener" class="fcontact">
+                <span class="fcontact__ico"><Icon name="pin" size={17} /></span>
+                <address>{fullAddress}<span class="sr-only"> (opens Google Maps)</span></address>
+              </a>
+            </li>
+          </ul>
+          <div class="footer-contact__actions">
+            <a href={site.directionsUrl} target="_blank" rel="noopener" class="btn btn--primary btn--sm">
+              <Icon name="directions" size={16} />
+              <span>Get directions</span>
+            </a>
+            {
+              site.profilePdf && (
+                <a href={site.profilePdf} class="btn btn--ghost btn--sm" download>
+                  <Icon name="download" size={16} />
+                  <span>Company profile</span>
+                </a>
+              )
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="wordmark" data-wordmark aria-hidden="true">
+        <svg class="wordmark__defs" width="0" height="0" focusable="false">
+          <defs>
+            <linearGradient id="wm-grad" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="#9a7128" />
+              <stop offset="0.45" stop-color="#e9c47c" />
+              <stop offset="1" stop-color="#b5893b" />
+            </linearGradient>
+          </defs>
+        </svg>
+        {
+          marks.map((m) => (
+            <svg class={m.cls} viewBox={`0 0 ${m.w} ${m.h}`} preserveAspectRatio="xMidYMid meet" data-wm-svg>
+              <defs>
+                <linearGradient id={`wm-shine-${m.id}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={m.w * 0.35} y2="60">
+                  <stop offset="0" stop-color="#fff" stop-opacity="0" />
+                  <stop offset="0.5" stop-color="#fff8e6" stop-opacity="0.85" />
+                  <stop offset="1" stop-color="#fff" stop-opacity="0" />
+                  <animateTransform attributeName="gradientTransform" type="translate" from={`${-m.w * 0.45} 0`} to={`${m.w * 1.1} 0`} dur="4.8s" repeatCount="indefinite" />
+                </linearGradient>
+                <radialGradient id={`wm-spot-${m.id}`} gradientUnits="userSpaceOnUse" cx="-999" cy="-999" r={m.w * 0.16} data-wm-spot>
+                  <stop offset="0" stop-color="#fff6dc" stop-opacity="0.95" />
+                  <stop offset="0.45" stop-color="#f0d08f" stop-opacity="0.55" />
+                  <stop offset="1" stop-color="#f0d08f" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              {['wm-base', 'wm-shine', 'wm-spot', 'wm-line'].map((layer) => (
+                <g class={layer} fill={layer === 'wm-shine' ? `url(#wm-shine-${m.id})` : layer === 'wm-spot' ? `url(#wm-spot-${m.id})` : undefined}>
+                  {m.lines.map((l) => (
+                    <text x="0" y={l.y} textLength={m.w} lengthAdjust="spacingAndGlyphs">{l.t}</text>
+                  ))}
+                </g>
+              ))}
+            </svg>
+          ))
+        }
+        <span class="wordmark__sparks">
+          {sparks.map((x, i) => (
+            <i style={`--x:${x}%; --d:${(i * 0.53) % 4}s; --s:${3.2 + (i % 4) * 0.6}s`} />
+          ))}
+        </span>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© {year} {site.name}. All rights reserved.</p>
+        <ul role="list" class="footer-bottom__links">
+          <li><a href="/privacy/" class="tlink" aria-current={cur("/privacy/")}><span class="tlink__label">Privacy</span></a></li>
+          <li><a href="/contact-us/" class="tlink" aria-current={cur("/contact-us/")}><span class="tlink__label">Contact</span></a></li>
+        </ul>
+        <a href="#top" class="totop" data-back-to-top aria-label="Back to top">
+          <svg viewBox="0 0 52 52" class="totop__ring" aria-hidden="true">
+            <circle cx="26" cy="26" r="24" class="totop__track" />
+            <circle cx="26" cy="26" r="24" class="totop__fill" data-totop-fill />
+          </svg>
+          <Icon name="arrow-up" size={18} />
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    background: var(--footer-bg);
+    color: var(--footer-fg);
+    transition: background-color 400ms;
+  }
+
+  /* ---------- CTA card ---------- */
+  .footer-cta {
+    background: linear-gradient(var(--paper) 50%, var(--footer-bg) 50%);
+    padding-top: clamp(1rem, 3vw, 2rem);
+  }
+  .footer-cta__card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: clamp(22px, 3vw, 40px);
+    color: var(--text-on-dark);
+    box-shadow: var(--shadow-lg);
+  }
+  .footer-cta__card :global(.footer-cta__bg) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: 0;
+  }
+  .footer-cta__card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(60% 80% at 88% 20%, rgba(201, 154, 72, 0.32), transparent 60%),
+      radial-gradient(50% 60% at 0% 100%, rgba(80, 120, 170, 0.22), transparent 60%),
+      linear-gradient(90deg, rgba(8, 12, 20, 0.96) 0%, rgba(8, 12, 20, 0.88) 45%, rgba(8, 12, 20, 0.7) 100%);
+  }
+  .footer-cta__inner {
+    display: grid;
+    gap: 1.75rem;
+    align-items: center;
+    padding: clamp(1.75rem, 1rem + 3.5vw, 3.75rem);
+  }
+  .footer-cta__copy {
+    display: grid;
+    gap: 0.85rem;
+    justify-items: start;
+  }
+  .footer-cta h2 {
+    color: #fff;
+    margin: 0;
+    font-size: clamp(1.8rem, 1.2rem + 2.6vw, 3.2rem);
+  }
+  .footer-cta__lead {
+    margin: 0;
+    color: #cfd5dc;
+    font-size: clamp(0.98rem, 0.94rem + 0.2vw, 1.1rem);
+    max-width: 42ch;
+  }
+  .footer-cta .eyebrow {
+    color: var(--gold-light);
+  }
+  .footer-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .footer-cta__quick {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .footer-cta__icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 52px;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: transform 300ms var(--ease-out), border-color 250ms, background-color 250ms;
+  }
+  .footer-cta__icon :global(svg) {
+    color: var(--gold-light);
+    flex: none;
+  }
+  .footer-cta__icon--wa svg {
+    color: #25d366;
+  }
+  .footer-cta__icon:hover,
+  .footer-cta__icon:focus-visible {
+    transform: translateY(-2px);
+    border-color: var(--gold);
+    background: rgba(201, 154, 72, 0.16);
+  }
+  .footer-cta__card :global(.footer-cta__bg img) {
+    animation: cta-zoom 24s ease-in-out infinite alternate;
+  }
+  @keyframes cta-zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.1) translate(-1.5%, -1%); }
+  }
+  /* faint blueprint grid over the photo */
+  .footer-cta__card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(201, 154, 72, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201, 154, 72, 0.07) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 30%, #000 100%);
+    pointer-events: none;
+  }
+  @media (min-width: 1024px) {
+    .footer-cta__inner {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+    .footer-cta__actions {
+      justify-content: flex-end;
+    }
+  }
+  @media (max-width: 479px) {
+    .footer-cta__actions,
+    .footer-cta__actions > :global(.btn) {
+      width: 100%;
+    }
+    .footer-cta__actions > :global(.btn) {
+      justify-content: center;
+    }
+    .footer-cta__quick {
+      width: 100%;
+    }
+    .footer-cta__icon {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .footer-cta__card :global(.footer-cta__bg img) {
+      animation: none;
+    }
+  }
+
+  /* ---------- Main ---------- */
+  .footer-main {
+    padding-top: clamp(2.25rem, 1.8rem + 2vw, 3.5rem);
+    overflow: hidden;
+  }
+  .footer-marquee {
+    margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
+  }
+  .footer-marquee .marquee__track {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.2rem, 1.4rem + 4vw, 5.5rem);
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    line-height: 1.1;
+    color: transparent;
+    -webkit-text-stroke: 1.2px color-mix(in srgb, var(--footer-fg) 28%, transparent);
+  }
+  .footer-marquee__solid {
+    color: var(--gold);
+    -webkit-text-stroke: 0;
+  }
+  .footer-marquee__star {
+    color: var(--gold);
+    -webkit-text-stroke: 0;
+    font-size: 0.5em;
+    display: inline-block;
+    animation: spin 8s linear infinite;
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: 1.75rem 1.5rem;
+    grid-template-columns: 1fr 1fr;
+  }
+  .footer-brand,
+  .footer-contact {
+    grid-column: 1 / -1;
+  }
+  @media (max-width: 639px) {
+    /* Website + Projects side by side, the longer Services list below them */
+    .footer-col:nth-of-type(2) {
+      grid-column: 1 / -1;
+      order: 1;
+    }
+    .footer-contact {
+      order: 2;
+    }
+  }
+  @media (min-width: 900px) {
+    .footer-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .footer-brand {
+      grid-column: 1 / -1;
+    }
+    .footer-contact {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 1200px) {
+    .footer-grid {
+      grid-template-columns: 1.15fr 0.7fr 1fr 0.8fr 1.55fr;
+      gap: 2rem;
+    }
+    .footer-brand,
+    .footer-contact {
+      grid-column: auto;
+    }
+  }
+  .footer-summary {
+    margin-top: 1.25rem;
+    max-width: 36ch;
+    color: var(--footer-fg-2);
+    font-size: 0.95rem;
+  }
+  .footer-social {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    list-style: none;
+    padding: 0;
+  }
+  .footer-social a {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid var(--line-strong);
+    color: var(--footer-fg);
+    transition: color var(--t-med), border-color var(--t-med), transform 500ms var(--ease-spring);
+  }
+  .footer-social a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--gold-grad);
+    transform: translateY(100%);
+    transition: transform 400ms var(--ease-out);
+  }
+  .footer-social a:hover,
+  .footer-social a:focus-visible {
+    color: #14181f;
+    border-color: var(--gold);
+    transform: translateY(-4px) rotate(-8deg);
+  }
+  .footer-social a:hover::before,
+  .footer-social a:focus-visible::before {
+    transform: none;
+  }
+  .footer-title {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+    margin-bottom: 1rem;
+    line-height: 1.4;
+  }
+  .footer-col ul,
+  .footer-contact ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .flink {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    padding-block: 0.3rem;
+    color: var(--footer-fg);
+    font-size: 0.95rem;
+    transition: color var(--t-med), gap 400ms var(--ease-out);
+  }
+  .flink[aria-current='page'] {
+    color: var(--gold-text);
+    font-weight: 600;
+    gap: 0.4rem;
+  }
+  .flink[aria-current='page'] :global(.flink__arrow) {
+    width: 15px;
+    opacity: 1;
+  }
+  .footer-bottom__links a[aria-current='page'] {
+    color: var(--gold-text);
+  }
+  .flink :global(.flink__arrow) {
+    width: 0;
+    opacity: 0;
+    color: var(--gold);
+    transition: width 400ms var(--ease-out), opacity 300ms;
+  }
+  .flink:hover,
+  .flink:focus-visible {
+    color: var(--gold-text);
+    gap: 0.4rem;
+  }
+  .flink:hover :global(.flink__arrow),
+  .flink:focus-visible :global(.flink__arrow) {
+    width: 15px;
+    opacity: 1;
+  }
+
+  .footer-contact {
+    position: relative;
+    overflow: hidden;
+    padding: 1.5rem;
+    border-radius: var(--radius-xl);
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    border: 1px solid var(--line);
+  }
+  .footer-contact::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(360px circle at var(--mx, -500px) var(--my, -500px), var(--glow), transparent 45%);
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .fcontact {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding-block: 0.4rem;
+    color: var(--footer-fg);
+    font-size: 0.86rem;
+    line-height: 1.5;
+    transition: color var(--t-fast);
+  }
+  /* email: one line wherever there is room; may still break on very small phones */
+  .fcontact--mail span {
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 400px) {
+    .fcontact--mail span {
+      white-space: nowrap;
+      overflow-wrap: normal;
+    }
+  }
+  a.fcontact:hover {
+    color: var(--gold-text);
+  }
+  .fcontact address {
+    font-style: normal;
+    max-width: 30ch;
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--t-fast);
+  }
+  a.fcontact:hover address {
+    color: var(--gold-text);
+  }
+  .fcontact__ico {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--gold) 16%, transparent);
+    color: var(--gold-text);
+    transition: transform 400ms var(--ease-spring);
+  }
+  a.fcontact:hover .fcontact__ico {
+    transform: rotate(-12deg) scale(1.1);
+  }
+  .footer-contact__actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+
+  /* ---------- Wordmark ---------- */
+  .wordmark {
+    position: relative;
+    margin-top: clamp(2rem, 1.5rem + 3vw, 3.5rem);
+  }
+  .wordmark svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .wordmark text {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 205px;
+  }
+  .wm-base text {
+    fill: url(#wm-grad);
+    stroke: var(--gold);
+    stroke-width: 1.5;
+    stroke-dasharray: 1100;
+    stroke-dashoffset: 0;
+  }
+  /* extra layers fade in after the letters have drawn */
+  .wm-shine,
+  .wm-spot,
+  .wm-line {
+    opacity: 0;
+    transition: opacity 600ms var(--ease-out);
+    pointer-events: none;
+  }
+  .wm-shine {
+    mix-blend-mode: soft-light;
+  }
+  :global(html[data-theme='dark']) .wm-shine {
+    mix-blend-mode: overlay;
+  }
+  .wm-line text {
+    fill: none;
+    stroke: var(--gold-light);
+    stroke-width: 2;
+    stroke-dasharray: 14 18;
+    animation: wm-march 2.4s linear infinite;
+  }
+  @keyframes wm-march {
+    to { stroke-dashoffset: -64; }
+  }
+  .wordmark.is-lit .wm-shine,
+  :global(html:not(.motion-ok)) .wm-shine {
+    opacity: 1;
+  }
+  .wordmark.is-lit:hover .wm-spot {
+    opacity: 1;
+  }
+  .wordmark.is-lit:hover .wm-line {
+    opacity: 0.9;
+  }
+  /* soft reflection under the letters (Chromium / Safari) */
+  .wordmark__one,
+  .wordmark__two {
+    -webkit-box-reflect: below -2px linear-gradient(transparent 62%, rgba(0, 0, 0, 0.18));
+  }
+  /* gold sparks rising from the letters */
+  .wordmark__sparks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 800ms;
+  }
+  .wordmark.is-lit .wordmark__sparks {
+    opacity: 1;
+  }
+  .wordmark__sparks i {
+    position: absolute;
+    left: var(--x);
+    bottom: 18%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--gold-light);
+    box-shadow: 0 0 10px 2px var(--glow);
+    opacity: 0;
+    animation: wm-spark var(--s) ease-out var(--d) infinite;
+  }
+  .wordmark__sparks i:nth-child(3n) {
+    width: 3px;
+    height: 3px;
+  }
+  @keyframes wm-spark {
+    0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translate(14px, -120px) scale(0.2); opacity: 0; }
+  }
+  .wordmark__two {
+    display: none;
+  }
+  .wordmark svg.wordmark__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+  /* Phones and tablets: plain static name, no draw / shine / sparks / reflection */
+  @media (max-width: 1023px) {
+    .wm-shine,
+    .wm-spot,
+    .wm-line,
+    .wordmark__sparks {
+      display: none;
+    }
+    .wordmark__one,
+    .wordmark__two {
+      -webkit-box-reflect: unset;
+    }
+    .wm-base text,
+    :global(html.motion-ok) .wordmark .wm-base text,
+    :global(html.motion-ok) .wordmark:not(.is-drawn) .wm-base text,
+    :global(html.motion-ok) .wordmark.is-drawn .wm-base text {
+      fill: url(#wm-grad);
+      stroke: none;
+      stroke-dashoffset: 0;
+      animation: none;
+    }
+  }
+  @media (max-width: 559px) {
+    .wordmark__one {
+      display: none;
+    }
+    .wordmark__two {
+      display: block;
+    }
+  }
+  :global(html.motion-ok) .wordmark:not(.is-drawn) .wm-base text {
+    fill: transparent;
+    stroke-dashoffset: 1100;
+  }
+  :global(html.motion-ok) .wordmark.is-drawn .wm-base text {
+    animation:
+      wm-draw 1.8s var(--ease-in-out) forwards,
+      wm-fill 0.8s var(--ease-out) 1.4s forwards;
+  }
+  @keyframes wm-draw {
+    from {
+      stroke-dashoffset: 1100;
+      fill: transparent;
+    }
+    to {
+      stroke-dashoffset: 0;
+      fill: transparent;
+    }
+  }
+  @keyframes wm-fill {
+    from {
+      fill: transparent;
+    }
+    to {
+      fill: url(#wm-grad);
+    }
+  }
+
+  /* ---------- Bottom bar ---------- */
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    padding-block: 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
+    margin-top: clamp(1.25rem, 3vw, 2rem);
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+    color: var(--footer-fg-2);
+  }
+  /* phones: keep the links clear of the floating share button (bottom-left) */
+  @media (max-width: 767px) {
+    .footer-bottom__links {
+      padding-left: calc(4.25rem + env(safe-area-inset-left)) !important;
+    }
+  }
+  .footer-bottom__links {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+    padding: 0;
+    margin-right: auto;
+  }
+  .footer-bottom > p {
+    margin-right: auto;
+  }
+  .footer-bottom .tlink {
+    font-weight: 500;
+    color: var(--footer-fg);
+  }
+  .totop {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    color: var(--footer-fg);
+    transition: transform 500ms var(--ease-spring), color var(--t-fast);
+  }
+  .totop:hover {
+    transform: translateY(-4px);
+    color: var(--gold-text);
+  }
+  .totop__ring {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+    fill: none;
+    stroke-width: 2;
+  }
+  .totop__track {
+    stroke: var(--line-strong);
+  }
+  .totop__fill {
+    stroke: var(--gold);
+    stroke-dasharray: 150.8;
+    stroke-dashoffset: calc(150.8 * (1 - var(--scroll, 0)));
+    stroke-linecap: round;
+  }
+</style>
+
+<script>
+  // Draw the wordmark once when it scrolls into view, then switch on the shine, sparks and spotlight.
+  const wm = document.querySelector<HTMLElement>('[data-wordmark]');
+  if (wm) {
+    const reduceWm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const draw = () => {
+      wm.classList.add('is-drawn');
+      window.setTimeout(() => wm.classList.add('is-lit'), reduceWm ? 0 : 2100);
+    };
+    if (!('IntersectionObserver' in window)) draw();
+    else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            draw();
+            io.disconnect();
+          }
+        },
+        { threshold: 0.35 },
+      );
+      io.observe(wm);
+    }
+    // cursor spotlight: move each variant's radial gradient to the pointer (in SVG units)
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      wm.addEventListener('pointermove', (e) => {
+        wm.querySelectorAll<SVGSVGElement>('[data-wm-svg]').forEach((svg) => {
+          const ctm = svg.getScreenCTM();
+          const spot = svg.querySelector('[data-wm-spot]');
+          if (!ctm || !spot || !svg.getBoundingClientRect().width) return;
+          const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+          spot.setAttribute('cx', pt.x.toFixed(1));
+          spot.setAttribute('cy', pt.y.toFixed(1));
+        });
+      });
+    }
+  }
+
+  // Back-to-top: progress ring follows the page scroll
+  const totop = document.querySelector<HTMLElement>('[data-back-to-top]');
+  if (totop) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      totop.style.setProperty('--scroll', String(max > 0 ? Math.min(1, scrollY / max) : 0));
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }, { passive: true });
+    update();
+    totop.addEventListener('click', (e) => {
+      e.preventDefault();
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+      document.getElementById('main')?.focus({ preventScroll: true });
+    });
+  }
+
+  // Magnetic "Let's talk" ring
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-magnet]').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.translate = `${((e.clientX - r.left - r.width / 2) * 0.3).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1)}px`;
+      });
+      el.addEventListener('pointerleave', () => (el.style.translate = ''));
+    });
+  }
+</script>

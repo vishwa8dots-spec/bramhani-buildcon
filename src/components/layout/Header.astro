@@ -1,0 +1,450 @@
+---
+import { nav, site } from '../../data/site';
+import Logo from './Logo.astro';
+import Icon from '../ui/Icon.astro';
+import Button from '../ui/Button.astro';
+import MobileMenu from './MobileMenu';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  /** Which top-level item is active (e.g. 'Blogs' on article pages) */
+  section?: string;
+}
+const path = Astro.url.pathname;
+const projectPaths = ['/projects/', '/residential-projects/', '/commercial-projects/', '/hostel-pg-house/', '/government-projects/'];
+const activeFor = (label: string, href: string) => {
+  if (Astro.props.section) return Astro.props.section === label;
+  if (href === '/') return path === '/';
+  if (label === 'Projects') return projectPaths.some((p) => path.startsWith(p));
+  return path.startsWith(href);
+};
+const mobileNav = nav.map((n) => ({
+  label: n.label,
+  href: n.href,
+  active: activeFor(n.label, n.href),
+  children: 'children' in n ? n.children.map((c) => ({ ...c, current: c.href === path })) : undefined,
+}));
+---
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <Logo current={path === '/'} />
+
+    <nav class="primary-nav" aria-label="Main">
+      <ul role="list" class="primary-nav__list" data-nav-list>
+        <li class="nav-pill" aria-hidden="true" data-nav-pill></li>
+        {
+          nav.map((item) => {
+            const active = activeFor(item.label, item.href);
+            if ('children' in item) {
+              const menuId = `menu-${item.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+              return (
+                <li class="primary-nav__item has-menu" data-dropdown>
+                  <button
+                    type="button"
+                    class:list={['nav-link', active && 'is-active']}
+                    aria-expanded="false"
+                    aria-controls={menuId}
+                    data-dropdown-toggle
+                  >
+                    <span class="nav-link__label" data-text={item.label}><span>{item.label}</span></span>
+                    <Icon name="chevron" size={16} class="nav-link__chev" />
+                  </button>
+                  <ul id={menuId} class="dropdown" role="list" data-dropdown-menu hidden>
+                    {item.children.map((c) => (
+                      <li>
+                        <a href={c.href} class="dropdown__link" aria-current={c.href === path ? 'page' : undefined}>
+                          <span class="tlink__label">{c.label}</span>
+                          <Icon name="arrow" size={16} class="dropdown__arrow" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              );
+            }
+            return (
+              <li class="primary-nav__item">
+                <a href={item.href} class:list={['nav-link', active && 'is-active']} aria-current={item.href === path ? 'page' : active ? 'true' : undefined}>
+                  <span class="nav-link__label" data-text={item.label}><span>{item.label}</span></span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <ThemeToggle />
+      <Button href="/contact-us/#enquiry" variant="primary" size="sm" arrow class="site-header__cta">Discuss Your Project</Button>
+      <MobileMenu
+        client:media="(max-width: 1199px)"
+        nav={mobileNav}
+        phones={site.phones}
+        email={site.email}
+        ctaHref="/contact-us/#enquiry"
+        social={site.social.map((s) => ({ label: s.label, href: s.href, icon: s.icon }))}
+      />
+    </div>
+  </div>
+  <span class="site-header__progress" aria-hidden="true" data-header-progress></span>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--header-bg);
+    color: var(--header-fg);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+    border-bottom: 1px solid var(--line);
+    transition: box-shadow var(--t-med) var(--ease-out), background-color 400ms;
+  }
+  .site-header[data-scrolled='true'] {
+    box-shadow: 0 14px 34px -22px rgba(var(--shadow-rgb), 0.5);
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    min-height: var(--header-h);
+    transition: min-height var(--t-med) var(--ease-out);
+  }
+  @media (min-width: 1024px) {
+    .site-header[data-scrolled='true'] .site-header__inner {
+      min-height: calc(var(--header-h) - 10px);
+    }
+  }
+  .site-header__progress {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 2px;
+    width: 100%;
+    background: var(--gold-grad);
+    background-size: 200% 100%;
+    transform-origin: left;
+    transform: scaleX(var(--progress, 0));
+    animation: accent-shine 4s linear infinite;
+  }
+
+  /* ---- Nav with a sliding gold pill ---- */
+  .primary-nav__list {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    list-style: none;
+    padding: 0.3rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface) 45%, transparent);
+  }
+  .nav-pill {
+    position: absolute;
+    top: 0.3rem;
+    left: 0;
+    height: calc(100% - 0.6rem);
+    width: var(--pill-w, 0px);
+    transform: translateX(var(--pill-x, 0px));
+    border-radius: 999px;
+    background: var(--gold-grad);
+    background-size: 220% 100%;
+    box-shadow: 0 8px 20px -8px var(--glow);
+    opacity: var(--pill-o, 0);
+    transition:
+      transform 420ms var(--ease-out),
+      width 420ms var(--ease-out),
+      opacity 250ms;
+    animation: accent-shine 5s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .primary-nav__item {
+    position: relative;
+    z-index: 1;
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 40px;
+    padding: 0.4rem 0.95rem;
+    border-radius: 999px;
+    color: var(--header-fg);
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: color 300ms var(--ease-out);
+  }
+  .nav-link.is-pilled {
+    color: #14181f;
+  }
+  /* Text roll: the word slides up and a copy rolls in from below */
+  .nav-link__label {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    line-height: 1.35;
+    vertical-align: top;
+  }
+  .nav-link__label > span,
+  .nav-link__label::after {
+    display: block;
+    transition: transform 520ms var(--ease-out);
+  }
+  .nav-link__label::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translateY(105%);
+    font-weight: 600;
+  }
+  .nav-link:hover .nav-link__label > span,
+  .nav-link:focus-visible .nav-link__label > span,
+  .nav-link[aria-expanded='true'] .nav-link__label > span {
+    transform: translateY(-105%);
+  }
+  .nav-link:hover .nav-link__label::after,
+  .nav-link:focus-visible .nav-link__label::after,
+  .nav-link[aria-expanded='true'] .nav-link__label::after {
+    transform: none;
+  }
+  .nav-link :global(.nav-link__chev) {
+    color: currentColor;
+    transition: transform var(--t-med) var(--ease-out);
+  }
+  .nav-link[aria-expanded='true'] :global(.nav-link__chev) {
+    transform: rotate(180deg);
+  }
+
+  .dropdown {
+    position: absolute;
+    top: calc(100% + 14px);
+    left: -0.5rem;
+    min-width: 260px;
+    padding: 0.5rem;
+    list-style: none;
+    background: var(--surface);
+    color: var(--text);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg), 0 0 0 1px var(--line);
+    animation: dropdown-in 260ms var(--ease-out);
+    transform-origin: top left;
+  }
+  .dropdown::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -16px;
+    height: 16px;
+  }
+  @keyframes dropdown-in {
+    from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+  }
+  .dropdown li {
+    animation: dropdown-item 360ms var(--ease-out) both;
+  }
+  .dropdown li:nth-child(2) { animation-delay: 40ms; }
+  .dropdown li:nth-child(3) { animation-delay: 80ms; }
+  .dropdown li:nth-child(4) { animation-delay: 120ms; }
+  .dropdown li:nth-child(5) { animation-delay: 160ms; }
+  @keyframes dropdown-item {
+    from { opacity: 0; transform: translateX(-8px); }
+  }
+  .dropdown__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 0.93rem;
+    transition: background-color var(--t-fast), padding var(--t-med) var(--ease-out);
+  }
+  .dropdown__link :global(.dropdown__arrow) {
+    color: var(--gold-text);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity var(--t-fast), transform var(--t-med) var(--ease-out);
+  }
+  .dropdown__link:hover,
+  .dropdown__link:focus-visible,
+  .dropdown__link[aria-current='page'] {
+    background: var(--surface-2);
+    padding-left: 1.15rem;
+  }
+  .dropdown__link:hover :global(.dropdown__arrow),
+  .dropdown__link:focus-visible :global(.dropdown__arrow),
+  .dropdown__link[aria-current='page'] :global(.dropdown__arrow) {
+    opacity: 1;
+    transform: none;
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  /* CTA keeps a slow shine running all the time */
+  .site-header__actions :global(.site-header__cta)::before {
+    animation: cta-sheen 3.6s var(--ease-in-out) infinite;
+  }
+  @keyframes cta-sheen {
+    0%, 55% { transform: translateX(-110%); }
+    85%, 100% { transform: translateX(110%); }
+  }
+
+  @media (max-width: 1360px) {
+    .site-header__inner {
+      gap: 0.75rem;
+    }
+    .nav-link {
+      padding: 0.4rem 0.68rem;
+      font-size: 0.84rem;
+    }
+    :global(.site-header__cta) {
+      padding: 0.55rem 0.9rem;
+      font-size: 0.8rem;
+    }
+  }
+  @media (max-width: 1199px) {
+    .primary-nav {
+      display: none;
+    }
+  }
+  @media (max-width: 639px) {
+    :global(.site-header__cta) {
+      display: none !important;
+    }
+  }
+  @media (min-width: 1200px) {
+    .site-header__actions :global(astro-island) {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // Projects dropdown: click / keyboard, hover enhancement for fine pointers,
+  // Escape closes and returns focus, outside click closes.
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  document.querySelectorAll<HTMLElement>('[data-dropdown]').forEach((root) => {
+    const toggle = root.querySelector<HTMLButtonElement>('[data-dropdown-toggle]')!;
+    const menu = root.querySelector<HTMLElement>('[data-dropdown-menu]')!;
+    let hoverTimer: number | undefined;
+    const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+    const open = () => {
+      toggle.setAttribute('aria-expanded', 'true');
+      menu.hidden = false;
+    };
+    const close = (returnFocus = false) => {
+      toggle.setAttribute('aria-expanded', 'false');
+      menu.hidden = true;
+      if (returnFocus) toggle.focus();
+    };
+    toggle.addEventListener('click', () => (isOpen() ? close() : open()));
+    toggle.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        open();
+        menu.querySelector<HTMLAnchorElement>('a')?.focus();
+      }
+    });
+    menu.addEventListener('keydown', (e) => {
+      const links = [...menu.querySelectorAll<HTMLAnchorElement>('a')];
+      const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        links[(i + 1) % links.length].focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        links[(i - 1 + links.length) % links.length].focus();
+      }
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) {
+        e.stopPropagation();
+        close(true);
+      }
+    });
+    root.addEventListener('focusout', (e) => {
+      if (!root.contains(e.relatedTarget as Node)) close();
+    });
+    document.addEventListener('click', (e) => {
+      if (isOpen() && !root.contains(e.target as Node)) close();
+    });
+    root.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || !finePointer.matches) return;
+      window.clearTimeout(hoverTimer);
+      open();
+    });
+    root.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse' || !finePointer.matches) return;
+      hoverTimer = window.setTimeout(() => close(), 180);
+    });
+  });
+
+  // Scrolled state + reading progress line
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const progress = document.querySelector<HTMLElement>('[data-header-progress]');
+  if (header) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      header.dataset.scrolled = String(y > 40);
+      const max = document.documentElement.scrollHeight - innerHeight;
+      progress?.style.setProperty('--progress', String(max > 0 ? Math.min(1, y / max) : 0));
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }, { passive: true });
+    update();
+  }
+
+  // Sliding gold pill: rests on the current page's link and follows the pointer / focus.
+  const list = document.querySelector<HTMLElement>('[data-nav-list]');
+  const pill = document.querySelector<HTMLElement>('[data-nav-pill]');
+  if (list && pill) {
+    const links = [...list.querySelectorAll<HTMLElement>('.nav-link')];
+    const home = links.find((l) => l.classList.contains('is-active'));
+    const moveTo = (el: HTMLElement | undefined) => {
+      links.forEach((l) => l.classList.toggle('is-pilled', l === el));
+      if (!el) {
+        list.style.setProperty('--pill-o', '0');
+        return;
+      }
+      const lr = list.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      list.style.setProperty('--pill-x', `${r.left - lr.left}px`);
+      list.style.setProperty('--pill-w', `${r.width}px`);
+      list.style.setProperty('--pill-o', '1');
+    };
+    links.forEach((l) => {
+      l.addEventListener('pointerenter', () => moveTo(l));
+      l.addEventListener('focus', () => moveTo(l));
+    });
+    list.addEventListener('pointerleave', () => moveTo(home));
+    list.addEventListener('focusout', (e) => {
+      if (!list.contains(e.relatedTarget as Node)) moveTo(home);
+    });
+    const settle = () => {
+      pill.style.transition = 'none';
+      moveTo(home);
+      requestAnimationFrame(() => (pill.style.transition = ''));
+    };
+    document.fonts?.ready.then(settle);
+    settle();
+    window.addEventListener('resize', settle);
+  }
+</script>

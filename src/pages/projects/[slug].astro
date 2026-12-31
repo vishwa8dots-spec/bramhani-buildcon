@@ -1,0 +1,269 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Picture from '../../components/ui/Picture.astro';
+import Button from '../../components/ui/Button.astro';
+import TextLink from '../../components/ui/TextLink.astro';
+import ProjectCard from '../../components/projects/ProjectCard';
+import ProjectGallery from '../../components/projects/ProjectGallery';
+import VideoDialog from '../../components/projects/VideoDialog';
+import { categoryBySlug, mediaLabel, projects, projectSummary, projectsIn, type Project } from '../../data/projects';
+import { services } from '../../data/services';
+import { site } from '../../data/site';
+import { toCard } from '../../lib/cards';
+import { largestSrc, mediaSize } from '../../lib/media';
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));
+}
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const cat = categoryBySlug[p.category];
+const service = services.find((s) => s.slug === cat.serviceSlug)!;
+const summary = projectSummary(p);
+const coverSize = mediaSize(p.cover);
+const facts = [
+  { label: 'Category', value: cat.label },
+  { label: 'Location', value: p.location },
+  { label: 'Scope', value: p.scope },
+  { label: 'Status', value: p.status },
+  { label: 'Year', value: p.year },
+  { label: 'Client', value: p.client },
+].filter((f): f is { label: string; value: string } => Boolean(f.value));
+
+const galleryMedia = [p.cover, ...(p.gallery ?? [])];
+const gallery = galleryMedia.map((m) => ({
+  src: largestSrc(m),
+  alt: m.alt,
+  caption: m.caption,
+  label: mediaLabel(m),
+  ...mediaSize(m),
+}));
+
+const sameCat = projectsIn(p.category).filter((x) => x.slug !== p.slug);
+const start = Math.max(0, sameCat.findIndex((x) => x.slug > p.slug));
+const related = [...sameCat.slice(start), ...sameCat.slice(0, start)].slice(0, 3).map(toCard);
+
+const title = `${p.name}${p.location ? `, ${p.location}` : ''} | ${cat.label} Project | Brahmani Buildcon`;
+const description = `${summary} See the project and discuss a similar ${cat.label.toLowerCase()} building with Brahmani Buildcon.`.slice(0, 300);
+const projectLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: p.name,
+  about: `${cat.label} construction`,
+  image: new URL(largestSrc(p.cover), Astro.site).href,
+  contentLocation: p.location ? { '@type': 'Place', name: `${p.location}, Gujarat` } : undefined,
+  creator: { '@id': new URL('/#organization', Astro.site).href },
+};
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: 'Projects', item: new URL('/projects/', Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: cat.label, item: new URL(cat.href, Astro.site).href },
+    { '@type': 'ListItem', position: 4, name: p.name },
+  ],
+};
+import PageHero from '../../components/layout/PageHero.astro';
+---
+<BaseLayout title={title} description={description} image={largestSrc(p.cover)} imageAlt={p.cover.alt} section="Projects" jsonLd={[projectLd]}>
+  <PageHero
+    size="sm"
+    eyebrow={`${cat.label} project`}
+    title={p.name}
+    lead={p.location ? `Location: ${p.location}` : undefined}
+    crumbs={[{ label: 'Projects', href: '/projects/' }, { label: cat.label, href: cat.href }, { label: p.name }]}
+    watermark={cat.label.split(' ')[0]}
+  >
+    {facts.length > 0 && (
+      <div slot="aside" class="phero-panel">
+        <div class="phero-panel__top">
+          <span>Project dossier</span>
+          <span>{p.status ?? cat.label}</span>
+        </div>
+        <dl class="phero-panel__grid">
+          {facts.slice(0, 4).map((f) => (
+            <div class="phero-panel__stat">
+              <dt>{f.label}</dt>
+              <dd class="case-hero-stat">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    )}
+  </PageHero>
+
+  <div class="case-cover">
+    <div class="container" data-reveal="image">
+      <div class="case-cover__frame">
+        <Picture media={p.cover} eager sizes="(min-width: 1360px) 1320px, 100vw" class="case-cover__media" ratio={`${coverSize.width} / ${coverSize.height}`} reveal={false} />
+      </div>
+    </div>
+  </div>
+
+  <section class="section case-body" aria-labelledby="overview-title">
+    <div class="container case-body__grid">
+      <div class="case-body__main">
+        <p class="eyebrow">Overview</p>
+        <h2 id="overview-title" class="case-h2">{p.name}: Project Overview</h2>
+        <p class="lead">{summary}</p>
+        <p class="muted">
+          Planning a {cat.label.toLowerCase()} building? Our team can explain how we would approach a project like {p.name}, from planning and
+          scope through to handover.
+        </p>
+        <div class="case-scope-box">
+          <p class="case-scope-box__title">Related Construction Capability</p>
+          <p class="muted">{service.short}</p>
+          <TextLink href={`/services/#${service.slug}`} underlined>Explore {service.title}</TextLink>
+        </div>
+      </div>
+      <aside class="case-body__facts" aria-label="Project facts">
+        <div class="case-facts-card">
+          <p class="eyebrow">Specifications</p>
+          <dl class="facts">
+            {
+              facts.map((f) => (
+                <div>
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <div class="btn-row">
+            <Button href={`/contact-us/?type=${encodeURIComponent(service.enquiryType)}#enquiry`} variant="primary" arrow block>Discuss a Similar Project</Button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {
+    gallery.length > 1 && (
+      <section class="section section--tight case-gallery" aria-labelledby="gallery-title">
+        <div class="container">
+          <h2 id="gallery-title" class="case-h2">Gallery</h2>
+          <ProjectGallery client:visible images={gallery} title={p.name} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    p.video && (
+      <section class="section section--tight case-video on-dark" aria-labelledby="video-title">
+        <div class="container case-video__inner">
+          <div>
+            <p class="eyebrow">Project film</p>
+            <h2 id="video-title">{p.video.title}</h2>
+          </div>
+          <VideoDialog client:visible src={p.video.src} poster={p.video.poster} title={p.video.title} captions={p.video.captions} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section class="section section--concrete" aria-labelledby="related-title">
+        <div class="container">
+          <div class="section-head section-head--split">
+            <h2 id="related-title">More {cat.label} Projects</h2>
+            <div>
+              <TextLink href={cat.href}>All {cat.label.toLowerCase()} projects</TextLink>
+            </div>
+          </div>
+          <div class="pgrid" data-reveal-group>
+            {related.map((r) => (
+              <ProjectCard project={r} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .case-hero-stat {
+    font-size: clamp(0.98rem, 0.9rem + 0.4vw, 1.15rem) !important;
+  }
+  .case-cover {
+    margin-top: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+  }
+  .case-cover__frame {
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-lg);
+  }
+  .case-cover :global(.case-cover__media) {
+    max-height: 76vh;
+    background: var(--steel);
+    width: 100%;
+    border-radius: 0;
+  }
+  .case-cover :global(.case-cover__media img) {
+    object-fit: contain;
+  }
+  .case-h2 {
+    font-size: clamp(1.45rem, 1.15rem + 1.2vw, 2.1rem);
+  }
+  .case-body__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .case-body__grid {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
+    }
+    .case-body__facts {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+  .case-body__main {
+    display: grid;
+    gap: 1.1rem;
+    align-content: start;
+    justify-items: start;
+  }
+  .case-scope-box {
+    display: grid;
+    gap: 0.55rem;
+    justify-items: start;
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 1.25rem 1.35rem;
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--gold);
+  }
+  .case-scope-box__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--heading);
+  }
+  .case-facts-card {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .case-video__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+</style>
