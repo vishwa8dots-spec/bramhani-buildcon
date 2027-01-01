@@ -1,7 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
-import sitemap from '@astrojs/sitemap';
 
 // SITE_URL decides canonical URLs, the sitemap and structured data.
 // Final domain:      SITE_URL=https://brahmanibuildcon.com (default)
@@ -13,10 +12,8 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },
-  integrations: [
-    react(),
-    sitemap({ filter: (page) => !/\/404\/?$/.test(page) }),
-  ],
+  // Sitemaps are built by src/pages/sitemap*.xml.ts (dates, images, split by type).
+  integrations: [react()],
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   vite: {
     build: { assetsInlineLimit: 2048, chunkSizeWarningLimit: 600 },
